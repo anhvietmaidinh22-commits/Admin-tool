@@ -9,19 +9,19 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     * { font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: #f1f5f9; color: #0f172a; font-size: 14px; padding-bottom: 88px; }
+    body { background-color: #f4f6fb; color: #0f172a; font-size: 14px; padding-bottom: 88px; }
     .brand-gradient { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); }
-    .brand-soft { background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%); }
+    .brand-soft { background: linear-gradient(135deg, #f5f7ff 0%, #faf5ff 100%); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
     .animate-marquee { display: inline-block; white-space: nowrap; animation: marquee 20s linear infinite; }
     .glass-nav { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(14px); }
-    .card-shadow { box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.06); }
+    .card-shadow { box-shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.06); }
     .shopee-chip-active { border-color: #4f46e5; background-color: #eef2ff; color: #4338ca; font-weight: 700; }
   </style>
 </head>
-<body class="max-w-md mx-auto min-h-screen bg-[#f1f5f9] relative shadow-2xl">
+<body class="max-w-md mx-auto min-h-screen bg-[#f4f6fb] relative shadow-2xl">
 
   <!-- TOP HEADER (CTV / GUEST) -->
   <header id="user-header" class="sticky top-0 z-40 glass-nav border-b border-slate-200/80 px-3.5 py-2.5">
@@ -179,8 +179,8 @@
     const DEFAULT_SUPABASE_URL = "https://bwepqpeyhfxynzwgfmvy.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_OBzO0_uh7KINBaDF_uy3fw_gMIfvwyt";
     const DEFAULT_BRAND_IMG = "https://i.ibb.co/yc5PbqgN/1796118799117.png";
-    const STORAGE_KEY = "vietanh_shop_v15_state";
-    const SESSION_UID_KEY = "vietanh_session_uid_v15";
+    const STORAGE_KEY = "vietanh_shop_v17_state";
+    const SESSION_UID_KEY = "vietanh_session_uid_v17";
 
     const VN_BANKS = [
       "MB Bank", "Vietcombank", "Techcombank", "BIDV", "VietinBank",
@@ -189,61 +189,56 @@
 
     const BANNER_STYLES = {
       "3d_glossy": {
-        label: "3D Nổi Khối (3D Glossy)",
+        label: "3D Hiện Đại",
         c1: "#1e1b4b",
-        c2: "#7c3aed",
+        c2: "#6d28d9",
         accent: "#fde047",
         badgeBg: "#f97316",
-        boxFill: "rgba(255,255,255,0.12)",
-        boxStroke: "rgba(255,255,255,0.32)"
+        stroke: "rgba(255,255,255,0.22)"
       },
       "minimal_clean": {
-        label: "Tối Giản Hiện Đại (Minimal)",
-        c1: "#f8fafc",
-        c2: "#e0e7ff",
+        label: "Tối Giản Sáng",
+        c1: "#ffffff",
+        c2: "#eef2ff",
         accent: "#4f46e5",
         badgeBg: "#4f46e5",
-        boxFill: "rgba(255,255,255,0.88)",
-        boxStroke: "#c7d2fe",
+        stroke: "#c7d2fe",
         darkText: true
       },
       "luxury_gold": {
-        label: "Sang Trọng Ánh Kim (Luxury)",
-        c1: "#0f172a",
-        c2: "#27272a",
+        label: "Ánh Kim Cao Cấp",
+        c1: "#111827",
+        c2: "#292524",
         accent: "#fbbf24",
         badgeBg: "#d97706",
-        boxFill: "rgba(251,191,36,0.08)",
-        boxStroke: "rgba(251,191,36,0.45)"
+        stroke: "rgba(251,191,36,0.38)"
       },
       "neon_cyber": {
-        label: "Neon Công Nghệ (Neon Glow)",
+        label: "Neon Xanh Tím",
         c1: "#090d16",
-        c2: "#311042",
+        c2: "#1e1b4b",
         accent: "#38bdf8",
-        badgeBg: "#ec4899",
-        boxFill: "rgba(56,189,248,0.08)",
-        boxStroke: "rgba(56,189,248,0.5)"
+        badgeBg: "#6366f1",
+        stroke: "rgba(56,189,248,0.38)"
       },
       "promo_burst": {
-        label: "Bùng Nổ Khuyến Mãi (Promo)",
+        label: "Đỏ Cam Nổi Bật",
         c1: "#991b1b",
         c2: "#ea580c",
         accent: "#fef08a",
         badgeBg: "#dc2626",
-        boxFill: "rgba(255,255,255,0.14)",
-        boxStroke: "rgba(254,240,138,0.5)"
+        stroke: "rgba(254,240,138,0.38)"
       }
     };
 
     const FRAME_TEMPLATES = {
-      "none": { label: "Không dùng khung mẫu", url: "" },
+      "none": { label: "Không ghép khung", url: "" },
       "gold_border": {
-        label: "Khung Viền Ánh Kim Sang Trọng",
+        label: "Khung Nền Ánh Kim",
         url: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=960&q=80"
       },
       "abstract_3d": {
-        label: "Khung Nền 3D Trừu Tượng",
+        label: "Khung Nền 3D Mềm",
         url: "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?w=960&q=80"
       }
     };
@@ -388,11 +383,12 @@
     let generatedBannerDataUrl = "";
     let customFrameDataUrl = "";
     let bannerGenState = {
-      badge: "HOT CTV 0 ĐỒNG",
+      badge: "ƯU ĐÃI CTV",
       title: "THƯỞNG NÓNG CTV MỚI TUẦN NÀY",
-      subtitle: "Chốt đơn nhận hoa hồng sau duyệt • Hỗ trợ ship COD toàn quốc",
+      subtitle: "Chốt đơn nhận hoa hồng sau duyệt • Ship COD toàn quốc",
       styleKey: "3d_glossy",
       frameKey: "none",
+      showLogo: true,
       prompt: ""
     };
 
@@ -459,7 +455,7 @@
     }
 
     // ==========================================
-    // 2. MULTI-STYLE BANNER & FRAME GENERATOR
+    // 2. CLEAN MULTI-STYLE BANNER & FRAME GENERATOR
     // ==========================================
     function wrapCanvasText(ctx, text, maxWidth) {
       const words = (text || "").split(/\s+/).filter(Boolean);
@@ -500,7 +496,7 @@
         styleKey = "luxury_gold";
       } else if (lower.includes("neon") || lower.includes("công nghệ") || lower.includes("cyber")) {
         styleKey = "neon_cyber";
-      } else if (lower.includes("khuyến mãi") || lower.includes("flash") || lower.includes("sale") || lower.includes("đỏ") || lower.includes("cam")) {
+      } else if (lower.includes("đỏ") || lower.includes("cam") || lower.includes("hot") || lower.includes("flash") || lower.includes("50k")) {
         styleKey = "promo_burst";
       } else if (lower.includes("3d") || lower.includes("nổi") || lower.includes("tím")) {
         styleKey = "3d_glossy";
@@ -515,13 +511,13 @@
       else if (lower.includes("ref") || lower.includes("mời")) badge = "TUYỂN REF NHẬN THƯỞNG";
       else if (lower.includes("hàng") || lower.includes("kho")) badge = "HÀNG MỚI VỀ KHO";
 
-      const title = raw ? raw.toUpperCase() : (state.settings.bannerTitle || "THÔNG BÁO VIET ANH SHOP");
-      const subtitle = `${state.settings.shopName || "VIET ANH SHOP"} • ${state.settings.slogan || "Kho Sỉ & Dropship CTV 0 Đồng"}`;
+      const title = raw ? raw.toUpperCase() : (state.settings.bannerTitle || "THÔNG BÁO MỚI");
+      const subtitle = state.settings.slogan || "Kho Sỉ & Dropship CTV 0 Đồng";
 
-      return { badge, title, subtitle, styleKey, frameKey };
+      return { badge, title, subtitle, styleKey, frameKey, showLogo: bannerGenState.showLogo !== false };
     }
 
-    async function renderStyledBannerCanvas({ badge, title, subtitle, styleKey, frameKey }) {
+    async function renderStyledBannerCanvas({ badge, title, subtitle, styleKey, frameKey, showLogo = true }) {
       const canvas = document.createElement("canvas");
       canvas.width = 960;
       canvas.height = 460;
@@ -529,100 +525,85 @@
       const st = BANNER_STYLES[styleKey] || BANNER_STYLES["3d_glossy"];
       const isDarkText = !!st.darkText;
 
+      // Gradient background
       const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
       grad.addColorStop(0, st.c1);
       grad.addColorStop(1, st.c2);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      // Frame template layer if chosen/uploaded
       const activeFrameSrc = customFrameDataUrl || (FRAME_TEMPLATES[frameKey]?.url || "");
       if (activeFrameSrc) {
         const frameImg = await loadImageElement(activeFrameSrc);
         if (frameImg) {
           ctx.save();
-          ctx.globalAlpha = 0.24;
+          ctx.globalAlpha = 0.22;
           ctx.drawImage(frameImg, 0, 0, canvas.width, canvas.height);
           ctx.restore();
         }
       }
 
-      if (styleKey === "3d_glossy" || styleKey === "promo_burst") {
-        ctx.fillStyle = "rgba(255,255,255,0.10)";
-        ctx.beginPath();
-        ctx.arc(825, 115, 155, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(140, 420, 125, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (styleKey === "neon_cyber") {
-        ctx.strokeStyle = "rgba(56,189,248,0.35)";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
-      } else if (styleKey === "luxury_gold") {
-        ctx.strokeStyle = "rgba(251,191,36,0.55)";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(26, 26, canvas.width - 52, canvas.height - 52);
-      }
-
-      ctx.fillStyle = st.boxFill;
-      ctx.strokeStyle = st.boxStroke;
-      ctx.lineWidth = 2;
+      // Clean border frame
+      ctx.strokeStyle = st.stroke;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.roundRect(42, 38, 635, 384, 24);
-      ctx.fill();
+      ctx.roundRect(24, 24, canvas.width - 48, canvas.height - 48, 28);
       ctx.stroke();
 
+      const textMaxW = showLogo ? 620 : 820;
+
+      // Badge pill
       const badgeText = (badge || "THÔNG BÁO").toUpperCase();
       ctx.font = "800 18px 'Be Vietnam Pro', sans-serif";
-      const badgeW = Math.min(390, Math.max(170, ctx.measureText(badgeText).width + 40));
+      const badgeW = Math.min(420, Math.max(160, ctx.measureText(badgeText).width + 40));
       ctx.fillStyle = st.badgeBg;
       ctx.beginPath();
-      ctx.roundRect(66, 62, badgeW, 38, 19);
+      ctx.roundRect(56, 56, badgeW, 38, 19);
       ctx.fill();
 
       ctx.fillStyle = "#ffffff";
       ctx.textBaseline = "middle";
-      ctx.fillText(badgeText, 86, 81);
+      ctx.fillText(badgeText, 76, 75);
 
-      ctx.font = "800 40px 'Be Vietnam Pro', sans-serif";
+      // Main title
+      ctx.font = "800 42px 'Be Vietnam Pro', sans-serif";
       ctx.fillStyle = isDarkText ? "#0f172a" : "#ffffff";
-      const titleLines = wrapCanvasText(ctx, title, 585).slice(0, 3);
-      let yPos = 142;
+      const titleLines = wrapCanvasText(ctx, title, textMaxW).slice(0, 3);
+      let yPos = 138;
       for (const line of titleLines) {
-        ctx.fillText(line, 66, yPos);
-        yPos += 50;
+        ctx.fillText(line, 56, yPos);
+        yPos += 52;
       }
 
-      ctx.font = "600 21px 'Be Vietnam Pro', sans-serif";
+      // Subtitle
+      ctx.font = "600 22px 'Be Vietnam Pro', sans-serif";
       ctx.fillStyle = isDarkText ? "#4338ca" : st.accent;
-      const subLines = wrapCanvasText(ctx, subtitle, 585).slice(0, 2);
-      yPos = Math.max(yPos + 8, 315);
+      const subLines = wrapCanvasText(ctx, subtitle, textMaxW).slice(0, 2);
+      yPos = Math.max(yPos + 8, 325);
       for (const line of subLines) {
-        ctx.fillText(line, 66, yPos);
-        yPos += 30;
+        ctx.fillText(line, 56, yPos);
+        yPos += 32;
       }
 
-      ctx.font = "700 17px 'Be Vietnam Pro', sans-serif";
-      ctx.fillStyle = isDarkText ? "#475569" : "rgba(255,255,255,0.85)";
-      ctx.fillText(state.settings.shopName || "VIET ANH SHOP", 66, 396);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(805, 230, 86, 0, Math.PI * 2);
-      ctx.fillStyle = isDarkText ? "rgba(79,70,229,0.12)" : "rgba(255,255,255,0.16)";
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = st.accent;
-      ctx.stroke();
-
-      ctx.fillStyle = isDarkText ? "#0f172a" : "#ffffff";
-      ctx.font = "800 30px 'Be Vietnam Pro', sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("VA", 805, 220);
-      ctx.font = "700 15px 'Be Vietnam Pro', sans-serif";
-      ctx.fillStyle = isDarkText ? "#4f46e5" : st.accent;
-      ctx.fillText(styleKey.replace("_", " ").toUpperCase(), 805, 250);
-      ctx.restore();
+      // Brand logo image on right (if enabled)
+      if (showLogo) {
+        const logoSrc = state.settings.logoImage || DEFAULT_BRAND_IMG;
+        const logoImg = await loadImageElement(logoSrc);
+        if (logoImg) {
+          const boxSize = 156;
+          const bx = 735;
+          const by = 152;
+          ctx.save();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.roundRect(bx, by, boxSize, boxSize, 28);
+          ctx.fill();
+          ctx.clip();
+          ctx.drawImage(logoImg, bx, by, boxSize, boxSize);
+          ctx.restore();
+        }
+      }
 
       return canvas.toDataURL("image/jpeg", 0.86);
     }
@@ -641,12 +622,13 @@
       const subtitle = (document.getElementById("gen-bn-sub")?.value || bannerGenState.subtitle || "").trim() || (state.settings.bannerDesc || "");
       const styleKey = document.getElementById("gen-bn-style")?.value || bannerGenState.styleKey || "3d_glossy";
       const frameKey = document.getElementById("gen-bn-frame")?.value || bannerGenState.frameKey || "none";
+      const showLogo = document.getElementById("gen-bn-logo") ? !!document.getElementById("gen-bn-logo").checked : (bannerGenState.showLogo !== false);
       if (frameKey !== "custom") customFrameDataUrl = "";
 
-      bannerGenState = { ...bannerGenState, badge, title, subtitle, styleKey, frameKey };
-      generatedBannerDataUrl = await renderStyledBannerCanvas({ badge, title, subtitle, styleKey, frameKey });
+      bannerGenState = { ...bannerGenState, badge, title, subtitle, styleKey, frameKey, showLogo };
+      generatedBannerDataUrl = await renderStyledBannerCanvas({ badge, title, subtitle, styleKey, frameKey, showLogo });
       render();
-      showToast("Đã tạo ảnh banner theo phong cách & khung mẫu!");
+      showToast("Đã tạo ảnh banner mới!");
     }
 
     async function generateBannerFromPrompt() {
@@ -669,7 +651,7 @@
       const urlInp = document.getElementById("set-bimg-url");
       if (urlInp) urlInp.value = "";
       render();
-      showToast("Đã gán ảnh banner vào thông báo! Nhớ bấm Lưu để đồng bộ.");
+      showToast("Đã gán ảnh banner làm ảnh bìa! Nhớ bấm Lưu để đồng bộ.");
     }
 
     function downloadGeneratedBanner() {
@@ -2449,25 +2431,32 @@
                 <h3 class="font-extrabold text-sm text-indigo-900 flex items-center gap-1.5">
                   <i data-lucide="wand-2" class="w-4 h-4 text-indigo-600"></i> Tạo Banner Nhiều Phong Cách & Khung Mẫu
                 </h3>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">Studio</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-600 text-white">Studio</span>
               </div>
 
-              <div class="bg-white rounded-xl p-3 border border-indigo-100 space-y-2.5">
+              <div class="bg-white rounded-2xl p-3.5 border border-indigo-100 space-y-2.5">
                 <p class="text-xs font-extrabold text-slate-800">1. Điền thông tin, chọn phong cách & khung mẫu</p>
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="text-[11px] font-bold text-slate-600">Phong cách thiết kế</label>
-                    <select id="gen-bn-style" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold bg-white">
+                    <select id="gen-bn-style" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
                       ${Object.entries(BANNER_STYLES).map(([k, v]) => `<option value="${k}" ${bannerGenState.styleKey===k?'selected':''}>${v.label}</option>`).join("")}
                     </select>
                   </div>
                   <div>
                     <label class="text-[11px] font-bold text-slate-600">Khung mẫu có sẵn</label>
-                    <select id="gen-bn-frame" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold bg-white">
+                    <select id="gen-bn-frame" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
                       ${Object.entries(FRAME_TEMPLATES).map(([k, v]) => `<option value="${k}" ${bannerGenState.frameKey===k?'selected':''}>${v.label}</option>`).join("")}
                       ${customFrameDataUrl ? `<option value="custom" ${bannerGenState.frameKey==='custom'?'selected':''}>Khung tải từ máy</option>` : ''}
                     </select>
                   </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                  <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                    <input id="gen-bn-logo" type="checkbox" ${bannerGenState.showLogo !== false ? 'checked' : ''} class="rounded border-slate-300" />
+                    <span>Ghép logo shop bên phải</span>
+                  </label>
                 </div>
 
                 <div>
@@ -2478,37 +2467,37 @@
                 <div class="grid grid-cols-2 gap-2">
                   <div>
                     <label class="text-[11px] font-bold text-slate-600">Nhãn nổi bật</label>
-                    <input id="gen-bn-badge" value="${bannerGenState.badge}" placeholder="VD: THƯỞNG +50K" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold" />
+                    <input id="gen-bn-badge" value="${bannerGenState.badge}" placeholder="VD: ƯU ĐÃI CTV" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
                   </div>
                   <div>
                     <label class="text-[11px] font-bold text-slate-600">Mô tả phụ</label>
-                    <input id="gen-bn-sub" value="${bannerGenState.subtitle}" placeholder="VD: Ship COD toàn quốc" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs" />
+                    <input id="gen-bn-sub" value="${bannerGenState.subtitle}" placeholder="VD: Ship COD toàn quốc" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs" />
                   </div>
                 </div>
 
                 <div>
                   <label class="text-[11px] font-bold text-slate-600">Tiêu đề chính trên banner</label>
-                  <input id="gen-bn-title" value="${bannerGenState.title}" placeholder="VD: THƯỞNG NÓNG CTV MỚI TUẦN NÀY" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold" />
+                  <input id="gen-bn-title" value="${bannerGenState.title}" placeholder="VD: THƯỞNG NÓNG CTV MỚI TUẦN NÀY" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
                 </div>
 
-                <button type="button" onclick="generateBannerFromForm()" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">
+                <button type="button" onclick="generateBannerFromForm()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">
                   Tạo Banner Theo Phong Cách & Khung
                 </button>
               </div>
 
-              <div class="bg-white rounded-xl p-3 border border-indigo-100 space-y-2">
+              <div class="bg-white rounded-2xl p-3.5 border border-indigo-100 space-y-2">
                 <p class="text-xs font-extrabold text-slate-800">2. Hoặc nhập câu lệnh tạo banner</p>
                 <div class="flex gap-1.5">
-                  <input id="gen-bn-prompt" value="${bannerGenState.prompt}" placeholder="VD: banner 3d thưởng nóng ctv 50k sang trọng..." class="flex-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs" />
-                  <button type="button" onclick="generateBannerFromPrompt()" class="px-3 py-2 rounded-lg bg-slate-900 text-white font-bold text-xs shrink-0">
+                  <input id="gen-bn-prompt" value="${bannerGenState.prompt}" placeholder="VD: thưởng nóng ctv 50k sang trọng..." class="flex-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs" />
+                  <button type="button" onclick="generateBannerFromPrompt()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs shrink-0">
                     Sinh Ảnh
                   </button>
                 </div>
               </div>
 
               ${generatedBannerDataUrl ? `
-                <div class="bg-white rounded-xl p-3 border border-indigo-200 space-y-2">
-                  <p class="text-[11px] font-bold text-slate-600">Ảnh banner vừa tạo:</p>
+                <div class="bg-white rounded-2xl p-3.5 border border-indigo-200 space-y-2.5">
+                  <p class="text-xs font-bold text-slate-600">Ảnh banner vừa tạo:</p>
                   <img src="${generatedBannerDataUrl}" alt="Banner Preview" class="w-full rounded-xl border border-slate-200 object-cover" />
                   <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="applyGeneratedBannerToNotice()" class="py-2 rounded-xl brand-gradient text-white font-bold text-xs">

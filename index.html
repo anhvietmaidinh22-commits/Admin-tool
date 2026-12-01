@@ -179,8 +179,8 @@
     const DEFAULT_SUPABASE_URL = "https://bwepqpeyhfxynzwgfmvy.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_OBzO0_uh7KINBaDF_uy3fw_gMIfvwyt";
     const DEFAULT_BRAND_IMG = "https://i.ibb.co/yc5PbqgN/1796118799117.png";
-    const STORAGE_KEY = "vietanh_shop_v18_state";
-    const SESSION_UID_KEY = "vietanh_session_uid_v18";
+    const STORAGE_KEY = "vietanh_shop_v19_state";
+    const SESSION_UID_KEY = "vietanh_session_uid_v19";
 
     const VN_BANKS = [
       "MB Bank", "Vietcombank", "Techcombank", "BIDV", "VietinBank",
@@ -282,13 +282,6 @@
             title: "CHÍNH SÁCH HOA HỒNG & ĐẶT ĐƠN CTV",
             body: "1. Chọn sản phẩm -> bấm Copy bài & Lưu ảnh đăng bán ngay.\n2. Có khách chốt -> chọn Size, Màu, Số lượng & điền địa chỉ nhận hàng.\n3. Hoa hồng sẽ được trả vào ví sau khi sàn / Admin duyệt đơn thành công!",
             image: DEFAULT_BRAND_IMG
-          },
-          {
-            id: "pop_2",
-            badge: "Tuyển Ref Nhận Thưởng",
-            title: "MỜI CTV MỚI — NHẬN THƯỞNG HẤP DẪN",
-            body: "Chia sẻ link tuyển Ref của bạn ở tab Tuyển Ref. Khi CTV mới đăng ký thành công, hệ thống tự động cộng thưởng trực tiếp vào ví của bạn!",
-            image: DEFAULT_BRAND_IMG
           }
         ],
         logoImage: DEFAULT_BRAND_IMG,
@@ -326,35 +319,15 @@
           sizes: "S, M, L, XL",
           colors: "Đen, Trắng, Kem, Nâu",
           stock: 120,
+          details: "Chất liệu cotton 250gsm dày dặn, thoáng mát, đường may kỹ. Hỗ trợ đổi size nếu mặc không vừa, nhận hàng kiểm tra trước khi thanh toán.",
           sourceLink: "https://dropship.thitruongsi.com",
-          postContent: "ÁO THUN FORM RỘNG COTTON 250GSM HOT TREND\n- Kích thước: S, M, L, XL\n- Màu sắc: Đen, Trắng, Kem, Nâu\n- Giá bán lẻ: 145.000đ\n- Giao hàng toàn quốc, nhận hàng kiểm tra thanh toán\n- Để lại Size + Màu + SĐT + Địa chỉ để em lên đơn ngay nhé!",
+          postContent: "ÁO THUN FORM RỘNG COTTON 250GSM HOT TREND\n- Kích thước: S, M, L, XL\n- Màu sắc: Đen, Trắng, Kem, Nâu\n- Giá bán lẻ: 145.000đ\n- Chi tiết: Chất liệu cotton 250gsm dày dặn, thoáng mát, đường may kỹ.\n- Để lại Size + Màu + SĐT + Địa chỉ để em lên đơn ngay nhé!",
           images: [
             "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80",
             "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=80"
           ],
           active: true,
           sold: 48
-        },
-        {
-          id: "sp_02",
-          name: "Túi Đeo Chéo Da PU Thời Trang Hàn Quốc Kèm Dây Xích",
-          category: "Phụ kiện",
-          platformPrice: 139000,
-          platformProfit: 50000,
-          adminSharePercent: 60,
-          ctvCommission: 20000,
-          adminProfit: 30000,
-          sizes: "Freesize",
-          colors: "Đen, Trắng kem, Nâu tây",
-          stock: 85,
-          sourceLink: "https://cuccu.vn",
-          postContent: "TÚI ĐEO CHÉO DA PU THỜI TRANG HÀN QUỐC KÈM DÂY XÍCH\n- Kích thước: Freesize\n- Màu sắc: Đen, Trắng kem, Nâu tây\n- Giá bán lẻ: 139.000đ\n- Giao hàng toàn quốc, nhận hàng kiểm tra thanh toán\n- Nhắn tin đặt hàng kèm Màu + SĐT + Địa chỉ em gửi tận nơi!",
-          images: [
-            "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80",
-            "https://images.unsplash.com/photo-1591561954557-26941169b49e?w=600&q=80"
-          ],
-          active: true,
-          sold: 63
         }
       ],
       orders: [],
@@ -372,6 +345,7 @@
     let adminSection = "dashboard";
     let editingProductId = null;
     let tempProductImages = [];
+    let productFormDraft = null;
     let chatHistory = [];
     let popupIndex = 0;
 
@@ -448,6 +422,10 @@
     }
 
     function isUserTypingOrModalOpen() {
+      const curUser = getCurrentUser();
+      if (isStaffUser(curUser) && adminSection === "products") {
+        return true;
+      }
       const activeEl = document.activeElement;
       if (activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA" || activeEl.tagName === "SELECT")) {
         return true;
@@ -457,6 +435,25 @@
         return true;
       }
       return false;
+    }
+
+    // Save current product form inputs without re-rendering
+    function saveProductDraftFromDom() {
+      const nameEl = document.getElementById("p-name");
+      if (!nameEl) return;
+      productFormDraft = {
+        name: nameEl.value,
+        category: document.getElementById("p-cat")?.value || "Thời trang",
+        stock: document.getElementById("p-stock")?.value || "50",
+        sizes: document.getElementById("p-sizes")?.value || "",
+        colors: document.getElementById("p-colors")?.value || "",
+        price: document.getElementById("p-price")?.value || "150000",
+        profit: document.getElementById("p-profit")?.value || "50000",
+        share: document.getElementById("p-share")?.value || "60",
+        details: document.getElementById("p-details")?.value || "",
+        post: document.getElementById("p-post")?.value || "",
+        source: document.getElementById("p-source")?.value || ""
+      };
     }
 
     // ==========================================
@@ -837,22 +834,25 @@
     // ==========================================
     // 5. AUTO-GENERATE POST FOR CTV FROM PRODUCT
     // ==========================================
-    function generatePostFromFields(name, price, sizes, colors, stock, hasImages = true) {
+    function generatePostFromFields(name, price, sizes, colors, stock, details, hasImages = true) {
       const cleanName = (name || "Sản Phẩm Mới").trim();
       const cleanPrice = Number(price || 0) > 0 ? fmtMoney(price) : "Liên hệ báo giá";
       const cleanSize = (sizes || "Đủ kích thước").trim();
       const cleanColor = (colors || "Đủ màu").trim();
       const cleanStock = Number(stock || 0) > 0 ? `${stock} sản phẩm sẵn kho` : "Sẵn hàng giao ngay";
+      const cleanDetails = (details || "").trim();
       const photoNote = hasImages ? "Ảnh thật kèm theo bài đăng." : "Liên hệ xem thêm ảnh chi tiết.";
-      return `${cleanName.toUpperCase()}\n- Giá bán lẻ: ${cleanPrice}\n- Kích thước: ${cleanSize}\n- Màu sắc: ${cleanColor}\n- Tình trạng: ${cleanStock} (${photoNote})\n- Giao hàng toàn quốc, nhận hàng kiểm tra thanh toán\n- Để lại Size + Màu + SĐT + Địa chỉ để em lên đơn ngay nhé!`;
+      return `${cleanName.toUpperCase()}\n- Giá bán lẻ: ${cleanPrice}\n- Kích thước: ${cleanSize}\n- Màu sắc: ${cleanColor}\n- Tình trạng: ${cleanStock} (${photoNote})${cleanDetails ? `\n- Chi tiết sản phẩm: ${cleanDetails}` : ""}\n- Giao hàng toàn quốc, nhận hàng kiểm tra thanh toán\n- Để lại Size + Màu + SĐT + Địa chỉ để em lên đơn ngay nhé!`;
     }
 
     function autoFillProductPost(forceOverwrite = false) {
+      saveProductDraftFromDom();
       const nameEl = document.getElementById("p-name");
       const priceEl = document.getElementById("p-price");
       const sizeEl = document.getElementById("p-sizes");
       const colorEl = document.getElementById("p-colors");
       const stockEl = document.getElementById("p-stock");
+      const detEl = document.getElementById("p-details");
       const postEl = document.getElementById("p-post");
       if (!nameEl || !postEl) return;
       if (!forceOverwrite && postEl.value.trim()) return;
@@ -865,13 +865,15 @@
         sizeEl ? sizeEl.value : "",
         colorEl ? colorEl.value : "",
         stockEl ? stockEl.value : 0,
+        detEl ? detEl.value : "",
         previewImgs.length > 0
       );
+      if (productFormDraft) productFormDraft.post = postEl.value;
     }
 
     function getAutoPostText(p) {
       if (p.postContent && p.postContent.trim()) return p.postContent.trim();
-      return generatePostFromFields(p.name, p.platformPrice, p.sizes, p.colors, p.stock, p.images && p.images.length > 0);
+      return generatePostFromFields(p.name, p.platformPrice, p.sizes, p.colors, p.stock, p.details || "", p.images && p.images.length > 0);
     }
 
     // ==========================================
@@ -1231,7 +1233,7 @@
     }
 
     // ==========================================
-    // 9. CTV POST TOOL, SHOPEE-STYLE ORDER MODAL & TELEGRAM
+    // 9. CTV POST TOOL, PRODUCT DETAIL & ORDER MODAL
     // ==========================================
     function copyProductPost(pid) {
       const p = state.products.find(x => x.id === pid);
@@ -1303,6 +1305,14 @@
               <p><b>Màu sắc:</b> ${p.colors || 'Đủ màu'}</p>
               <p><b>Số lượng kho:</b> ${p.stock ?? 0} sản phẩm</p>
             </div>
+          </div>
+
+          <!-- CHI TIẾT SẢN PHẨM -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-1.5">
+            <h3 class="text-xs font-extrabold text-slate-900 uppercase flex items-center gap-1.5">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-indigo-600"></i> Chi Tiết Sản Phẩm
+            </h3>
+            <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-line">${p.details || 'Sản phẩm chất lượng cao, kiểm tra hàng kỹ trước khi giao. Hỗ trợ tư vấn size/màu và giao COD toàn quốc.'}</p>
           </div>
 
           <div class="brand-soft border border-indigo-200/80 rounded-2xl p-3 space-y-2">
@@ -2072,6 +2082,7 @@
     }
 
     function selectAdminSection(sec) {
+      saveProductDraftFromDom();
       adminSection = sec;
       document.getElementById("admin-drawer-backdrop").classList.add("hidden");
       render();
@@ -2458,7 +2469,6 @@
       if (sec === "set_notice") {
         return `
           <div class="space-y-3.5">
-            <!-- THÊM THÔNG BÁO MỚI -->
             <form onsubmit="addPopupAnnouncement(event)" class="bg-white rounded-2xl p-4 border border-slate-200/70 card-shadow space-y-2.5">
               <h3 class="font-extrabold text-sm text-indigo-700">Thêm Thông Báo Mới</h3>
               <div class="grid grid-cols-2 gap-2">
@@ -2484,7 +2494,6 @@
               </button>
             </form>
 
-            <!-- DANH SÁCH THÔNG BÁO ĐANG CÓ & NÚT GỠ -->
             <div class="bg-white rounded-2xl p-4 border border-slate-200/70 card-shadow space-y-2.5">
               <h3 class="font-extrabold text-xs uppercase text-slate-700">Danh Sách Thông Báo (${popList.length})</h3>
               ${popList.length === 0 ? `<p class="text-xs text-slate-400 text-center py-3">Chưa có thông báo nào.</p>` : popList.map(item => `
@@ -2501,7 +2510,6 @@
               `).join("")}
             </div>
 
-            <!-- TẠO BANNER HÌNH ẢNH -->
             <div class="brand-soft rounded-2xl p-4 border border-indigo-200/80 card-shadow space-y-3">
               <div class="flex items-center justify-between">
                 <h3 class="font-extrabold text-sm text-indigo-900 flex items-center gap-1.5">
@@ -2807,43 +2815,68 @@
       showToast("Đã lưu cấu hình Cloud & bảo mật!");
     }
 
+    // PRODUCT FORM RENDER WITHOUT LOSING INPUTS
     function renderAdminProducts() {
       const ep = editingProductId ? state.products.find(p => p.id === editingProductId) : null;
+      const draft = productFormDraft || {
+        name: ep ? ep.name : "",
+        category: ep ? ep.category : (state.settings.categories.find(c => c !== "Tất cả") || "Thời trang"),
+        stock: ep ? (ep.stock ?? 50) : 50,
+        sizes: ep ? (ep.sizes || "") : "S, M, L, XL",
+        colors: ep ? (ep.colors || "") : "Đen, Trắng, Kem",
+        price: ep ? ep.platformPrice : 150000,
+        profit: ep ? ep.platformProfit : 50000,
+        share: ep ? ep.adminSharePercent : 60,
+        details: ep ? (ep.details || "") : "",
+        post: ep ? getAutoPostText(ep) : "",
+        source: ep ? (ep.sourceLink || "") : ""
+      };
       const previewImgs = tempProductImages.length ? tempProductImages : (ep ? ep.images : []);
+      const initProfit = Number(draft.profit || 0);
+      const initShare = Number(draft.share || 60);
+      const initAdminP = Math.round((initProfit * initShare) / 100);
+      const initCtvP = initProfit - initAdminP;
+
       return `
-        <form onsubmit="saveAdminProduct(event)" class="bg-white rounded-2xl p-4 border border-slate-200/70 card-shadow space-y-3">
+        <form onsubmit="saveAdminProduct(event)" oninput="saveProductDraftFromDom()" class="bg-white rounded-2xl p-4 border border-slate-200/70 card-shadow space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-sm text-slate-900">${ep ? 'Chỉnh Sửa Sản Phẩm' : 'Đăng Sản Phẩm Mới Lên Sàn'}</h3>
-            ${ep ? `<button type="button" onclick="editingProductId=null; tempProductImages=[]; render();" class="text-xs text-red-600 font-bold">Hủy sửa</button>` : ''}
+            ${(ep || productFormDraft) ? `<button type="button" onclick="cancelProductForm()" class="text-xs text-red-600 font-bold">Làm mới form</button>` : ''}
           </div>
 
           <div>
             <label class="text-xs font-bold">Tên sản phẩm *</label>
-            <input required id="p-name" value="${ep ? ep.name : ''}" oninput="autoFillProductPost(false)" placeholder="VD: Áo khoác bomber kaki 2 lớp..." class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            <input required id="p-name" value="${draft.name.replace(/"/g, '&quot;')}" onblur="autoFillProductPost(false)" placeholder="VD: Áo khoác bomber kaki 2 lớp..." class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-xs font-bold">Danh mục</label>
               <select id="p-cat" class="w-full mt-1 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-white">
-                ${state.settings.categories.filter(c => c !== "Tất cả").map(c => `<option value="${c}" ${ep && ep.category===c ? 'selected' : ''}>${c}</option>`).join("")}
+                ${state.settings.categories.filter(c => c !== "Tất cả").map(c => `<option value="${c}" ${draft.category===c ? 'selected' : ''}>${c}</option>`).join("")}
               </select>
             </div>
             <div>
               <label class="text-xs font-bold">Số lượng SP *</label>
-              <input required id="p-stock" type="number" min="1" value="${ep ? (ep.stock ?? 50) : 50}" oninput="autoFillProductPost(false)" class="w-full mt-1 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold" />
+              <input required id="p-stock" type="number" min="1" value="${draft.stock}" onblur="autoFillProductPost(false)" class="w-full mt-1 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-xs font-bold">Kích thước *</label>
-              <input required id="p-sizes" value="${ep ? (ep.sizes || '') : 'S, M, L, XL'}" oninput="autoFillProductPost(false)" placeholder="S, M, L, XL..." class="w-full mt-1 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+              <input required id="p-sizes" value="${draft.sizes.replace(/"/g, '&quot;')}" onblur="autoFillProductPost(false)" placeholder="S, M, L, XL..." class="w-full mt-1 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
             </div>
             <div>
               <label class="text-xs font-bold">Màu sắc *</label>
-              <input required id="p-colors" value="${ep ? (ep.colors || '') : 'Đen, Trắng, Kem'}" oninput="autoFillProductPost(false)" placeholder="Đen, Trắng, Kem..." class="w-full mt-1 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+              <input required id="p-colors" value="${draft.colors.replace(/"/g, '&quot;')}" onblur="autoFillProductPost(false)" placeholder="Đen, Trắng, Kem..." class="w-full mt-1 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
             </div>
+          </div>
+
+          <!-- CHI TIẾT SẢN PHẨM -->
+          <div>
+            <label class="text-xs font-bold">Chi tiết sản phẩm (Chất liệu, mô tả, chính sách...)</label>
+            <textarea id="p-details" rows="3" onblur="autoFillProductPost(false)" placeholder="Nhập chi tiết sản phẩm: chất liệu, form dáng, công dụng, đổi trả..." class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs">${draft.details}</textarea>
           </div>
 
           <div class="brand-soft border border-indigo-200/80 rounded-2xl p-3 space-y-2.5">
@@ -2853,28 +2886,28 @@
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="text-xs font-bold text-slate-700">Đơn giá bán (đ) *</label>
-                <input required id="p-price" type="number" oninput="recalcProfit(); autoFillProductPost(false);" value="${ep ? ep.platformPrice : 150000}" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-indigo-200 bg-white text-xs font-bold" />
+                <input required id="p-price" type="number" oninput="recalcProfit()" onblur="autoFillProductPost(false)" value="${draft.price}" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-indigo-200 bg-white text-xs font-bold" />
               </div>
               <div>
                 <label class="text-xs font-bold text-slate-700">Tổng lợi nhuận / đơn (đ) *</label>
-                <input required id="p-profit" type="number" oninput="recalcProfit()" value="${ep ? ep.platformProfit : 50000}" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-indigo-200 bg-white text-xs font-bold" />
+                <input required id="p-profit" type="number" oninput="recalcProfit()" value="${draft.profit}" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-indigo-200 bg-white text-xs font-bold" />
               </div>
             </div>
             <div>
               <div class="flex justify-between text-xs font-bold">
-                <span>Tỷ lệ chênh lệch Admin: <b id="lbl-admin-pct" class="text-indigo-700">${ep ? ep.adminSharePercent : 60}%</b></span>
-                <span>Tiền CTV ăn được: <b id="lbl-ctv-pct" class="text-emerald-700">${ep ? 100 - ep.adminSharePercent : 40}%</b></span>
+                <span>Tỷ lệ chênh lệch Admin: <b id="lbl-admin-pct" class="text-indigo-700">${initShare}%</b></span>
+                <span>Tiền CTV ăn được: <b id="lbl-ctv-pct" class="text-emerald-700">${100 - initShare}%</b></span>
               </div>
-              <input id="p-share" type="range" min="51" max="90" value="${ep ? ep.adminSharePercent : 60}" oninput="recalcProfit()" class="w-full accent-indigo-600 mt-1" />
+              <input id="p-share" type="range" min="51" max="90" value="${initShare}" oninput="recalcProfit()" class="w-full accent-indigo-600 mt-1" />
             </div>
             <div class="grid grid-cols-2 gap-2 bg-white p-2.5 rounded-xl border border-indigo-100 text-xs">
               <div>
                 <span class="text-[11px] text-slate-500 block">Giá Chênh Lệch Admin Lãi</span>
-                <b id="calc-admin-profit" class="text-indigo-600 font-extrabold">${fmtMoney(ep ? ep.adminProfit : 30000)}</b>
+                <b id="calc-admin-profit" class="text-indigo-600 font-extrabold">${fmtMoney(initAdminP)}</b>
               </div>
               <div>
                 <span class="text-[11px] text-slate-500 block">Tiền CTV Ăn Được / Đơn</span>
-                <b id="calc-ctv-comm" class="text-emerald-600 font-extrabold">${fmtMoney(ep ? ep.ctvCommission : 20000)}</b>
+                <b id="calc-ctv-comm" class="text-emerald-600 font-extrabold">${fmtMoney(initCtvP)}</b>
               </div>
             </div>
           </div>
@@ -2887,12 +2920,7 @@
             </div>
             <input type="file" accept="image/*" multiple onchange="handleProductImagesUpload(event)" class="w-full text-xs" />
             <div id="p-img-preview" class="flex gap-2 overflow-x-auto pt-1">
-              ${previewImgs.map((img, i) => `
-                <div class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border border-slate-200 bg-white">
-                  <img src="${img}" class="w-full h-full object-cover" />
-                  <button type="button" onclick="removeTempImg(${i})" class="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full w-4 h-4 text-[10px] flex items-center justify-center">×</button>
-                </div>
-              `).join("")}
+              ${buildProductImagesPreviewHtml(previewImgs)}
             </div>
           </div>
 
@@ -2903,12 +2931,12 @@
                 Tự động sinh bài
               </button>
             </div>
-            <textarea id="p-post" rows="4" placeholder="Hệ thống tự sinh bài viết theo tên, giá, kích thước, màu sắc, số lượng & ảnh..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${ep ? getAutoPostText(ep) : ''}</textarea>
+            <textarea id="p-post" rows="4" placeholder="Hệ thống tự sinh bài viết theo tên, giá, kích thước, màu sắc, số lượng & chi tiết..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${draft.post}</textarea>
           </div>
 
           <div>
             <label class="text-xs font-bold text-slate-500">Link nguồn hàng gốc (Chỉ Admin/CSKH thấy)</label>
-            <input id="p-source" value="${ep ? ep.sourceLink : ''}" placeholder="Link TTS Dropship / Cuccu / Droppii..." class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            <input id="p-source" value="${draft.source.replace(/"/g, '&quot;')}" placeholder="Link TTS Dropship / Cuccu / Droppii..." class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
           </div>
 
           <button type="submit" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs shadow-md">
@@ -2936,33 +2964,63 @@
       `;
     }
 
+    function buildProductImagesPreviewHtml(imgs) {
+      return (imgs || []).map((img, i) => `
+        <div class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border border-slate-200 bg-white">
+          <img src="${img}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeTempImg(${i})" class="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full w-4 h-4 text-[10px] flex items-center justify-center">×</button>
+        </div>
+      `).join("");
+    }
+
+    function refreshProductImagePreview() {
+      const box = document.getElementById("p-img-preview");
+      const ep = editingProductId ? state.products.find(p => p.id === editingProductId) : null;
+      const imgs = tempProductImages.length ? tempProductImages : (ep ? ep.images : []);
+      if (box) box.innerHTML = buildProductImagesPreviewHtml(imgs);
+    }
+
+    function cancelProductForm() {
+      editingProductId = null;
+      tempProductImages = [];
+      productFormDraft = null;
+      render();
+    }
+
     function addProductImageUrl() {
+      saveProductDraftFromDom();
       const inp = document.getElementById("p-img-url-input");
-      const url = inp.value.trim();
+      const url = (inp?.value || "").trim();
       if (!url) return showToast("Vui lòng dán link ảnh hợp lệ!");
       if (!tempProductImages.length && editingProductId) {
         const ep = state.products.find(p => p.id === editingProductId);
         if (ep) tempProductImages = [...ep.images];
       }
       tempProductImages.push(url);
-      inp.value = "";
-      render();
+      if (inp) inp.value = "";
+      refreshProductImagePreview();
       autoFillProductPost(false);
       showToast("Đã thêm link ảnh sản phẩm!");
     }
 
     function recalcProfit() {
-      const profit = Number(document.getElementById("p-profit").value || 0);
-      const share = Number(document.getElementById("p-share").value || 60);
+      const profit = Number(document.getElementById("p-profit")?.value || 0);
+      const share = Number(document.getElementById("p-share")?.value || 60);
       const adminP = Math.round((profit * share) / 100);
       const ctvP = profit - adminP;
-      document.getElementById("lbl-admin-pct").textContent = share + "%";
-      document.getElementById("lbl-ctv-pct").textContent = (100 - share) + "%";
-      document.getElementById("calc-admin-profit").textContent = fmtMoney(adminP);
-      document.getElementById("calc-ctv-comm").textContent = fmtMoney(ctvP);
+      const lblAdmin = document.getElementById("lbl-admin-pct");
+      const lblCtv = document.getElementById("lbl-ctv-pct");
+      const calcAdmin = document.getElementById("calc-admin-profit");
+      const calcCtv = document.getElementById("calc-ctv-comm");
+      if (lblAdmin) lblAdmin.textContent = share + "%";
+      if (lblCtv) lblCtv.textContent = (100 - share) + "%";
+      if (calcAdmin) calcAdmin.textContent = fmtMoney(adminP);
+      if (calcCtv) calcCtv.textContent = fmtMoney(ctvP);
+      saveProductDraftFromDom();
     }
 
     async function handleProductImagesUpload(e) {
+      saveProductDraftFromDom();
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
       if (!tempProductImages.length && editingProductId) {
@@ -2974,17 +3032,18 @@
         const compressed = await compressImage(f, 800, 0.72);
         tempProductImages.push(compressed);
       }
-      render();
+      refreshProductImagePreview();
       autoFillProductPost(false);
     }
 
     function removeTempImg(idx) {
+      saveProductDraftFromDom();
       if (!tempProductImages.length && editingProductId) {
         const ep = state.products.find(p => p.id === editingProductId);
         if (ep) tempProductImages = [...ep.images];
       }
       tempProductImages.splice(idx, 1);
-      render();
+      refreshProductImagePreview();
     }
 
     function startEditProduct(pid) {
@@ -2992,6 +3051,7 @@
       if (!ep) return;
       editingProductId = pid;
       tempProductImages = [...ep.images];
+      productFormDraft = null;
       adminSection = "products";
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3004,6 +3064,7 @@
       const sizes = document.getElementById("p-sizes").value.trim();
       const colors = document.getElementById("p-colors").value.trim();
       const stock = Math.max(0, Number(document.getElementById("p-stock").value || 0));
+      const details = (document.getElementById("p-details")?.value || "").trim();
       const platformPrice = Number(document.getElementById("p-price").value);
       const platformProfit = Number(document.getElementById("p-profit").value);
       const adminSharePercent = Number(document.getElementById("p-share").value);
@@ -3017,24 +3078,25 @@
 
       let postContent = document.getElementById("p-post").value.trim();
       if (!postContent) {
-        postContent = generatePostFromFields(name, platformPrice, sizes, colors, stock, imgs.length > 0);
+        postContent = generatePostFromFields(name, platformPrice, sizes, colors, stock, details, imgs.length > 0);
       }
 
       const isEdit = !!editingProductId;
       if (editingProductId) {
         const idx = state.products.findIndex(p => p.id === editingProductId);
         if (idx > -1) {
-          state.products[idx] = { ...state.products[idx], name, category, sizes, colors, stock, platformPrice, platformProfit, adminSharePercent, adminProfit, ctvCommission, postContent, sourceLink, images: imgs };
+          state.products[idx] = { ...state.products[idx], name, category, sizes, colors, stock, details, platformPrice, platformProfit, adminSharePercent, adminProfit, ctvCommission, postContent, sourceLink, images: imgs };
         }
         editingProductId = null;
       } else {
         state.products.unshift({
           id: "sp_" + Date.now(),
-          name, category, sizes, colors, stock, platformPrice, platformProfit, adminSharePercent, adminProfit, ctvCommission, postContent, sourceLink,
+          name, category, sizes, colors, stock, details, platformPrice, platformProfit, adminSharePercent, adminProfit, ctvCommission, postContent, sourceLink,
           images: imgs, active: true, sold: 0
         });
       }
       tempProductImages = [];
+      productFormDraft = null;
       await syncToCloud();
 
       if (!isEdit) {

@@ -179,8 +179,8 @@
     const DEFAULT_SUPABASE_URL = "https://bwepqpeyhfxynzwgfmvy.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_OBzO0_uh7KINBaDF_uy3fw_gMIfvwyt";
     const DEFAULT_BRAND_IMG = "https://i.ibb.co/yc5PbqgN/1796118799117.png";
-    const STORAGE_KEY = "vietanh_shop_v21_state";
-    const SESSION_UID_KEY = "vietanh_session_uid_v21";
+    const STORAGE_KEY = "vietanh_shop_v22_state";
+    const SESSION_UID_KEY = "vietanh_session_uid_v22";
 
     const VN_BANKS = [
       "MB Bank", "Vietcombank", "Techcombank", "BIDV", "VietinBank",
@@ -311,17 +311,17 @@
           id: "sp_01",
           name: "Áo Thun Form Rộng Unisex Cotton 250gsm Hot Trend",
           category: "Thời trang",
-          platformPrice: 145000,
-          platformProfit: 55000,
+          platformPrice: 149000,
+          platformProfit: 28000,
           adminSharePercent: 60,
-          ctvCommission: 22000,
-          adminProfit: 33000,
+          ctvCommission: 11200,
+          adminProfit: 16800,
           sizes: "S, M, L, XL",
           colors: "Đen, Trắng, Kem, Nâu",
           stock: 120,
           details: "Chất liệu cotton 250gsm dày dặn, thoáng mát, đường may kỹ. Hỗ trợ đổi size nếu mặc không vừa, nhận hàng kiểm tra trước khi thanh toán.",
           sourceLink: "https://dropship.thitruongsi.com",
-          postContent: "ÁO THUN FORM RỘNG COTTON 250GSM HOT TREND\n- Kích thước: S, M, L, XL\n- Màu sắc: Đen, Trắng, Kem, Nâu\n- Giá bán lẻ: 145.000đ\n- Chi tiết: Chất liệu cotton 250gsm dày dặn, thoáng mát, đường may kỹ.\n- Để lại Size + Màu + SĐT + Địa chỉ để em lên đơn ngay nhé!",
+          postContent: "ÁO THUN FORM RỘNG COTTON 250GSM HOT TREND\n- Kích thước: S, M, L, XL\n- Màu sắc: Đen, Trắng, Kem, Nâu\n- Giá bán lẻ: 149.000đ\n- Chi tiết: Chất liệu cotton 250gsm dày dặn, thoáng mát, đường may kỹ.\n- Để lại Size + Màu + SĐT + Địa chỉ để em lên đơn ngay nhé!",
           images: [
             "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80",
             "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=80"
@@ -464,6 +464,103 @@
       soldEl.value = cur + Number(delta || 0);
       saveProductDraftFromDom();
       showToast(`Đã tăng thêm +${delta} lượt bán!`);
+    }
+
+    // ==========================================
+    // AUTO COLOR DETECTION FROM PRODUCT IMAGES
+    // ==========================================
+    function rgbToVietnameseColorName(r, g, b) {
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const sat = max === 0 ? 0 : (max - min) / max;
+
+      if (max < 55) return "Đen";
+      if (min > 225 && sat < 0.08) return "Trắng";
+      if (sat < 0.14) {
+        if (r > 195 && g > 180 && b > 155) return "Kem";
+        if (max > 175) return "Xám nhạt";
+        return "Xám";
+      }
+
+      if (r > 110 && g > 65 && g < 185 && b < 130 && r > g && g > b) {
+        if (r > 205 && g > 185 && b > 150) return "Be";
+        if (b < 95 && r < 185) return "Nâu";
+        return "Nâu tây";
+      }
+
+      const angle = (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
+      const hue = (angle + 360) % 360;
+
+      if (hue < 18 || hue >= 340) return r < 140 ? "Đỏ đô" : "Đỏ";
+      if (hue < 42) return max < 150 ? "Nâu" : "Cam";
+      if (hue < 72) return "Vàng";
+      if (hue < 165) return "Xanh lá";
+      if (hue < 255) return "Xanh dương";
+      if (hue < 300) return "Tím";
+      return "Hồng";
+    }
+
+    function extractDominantColorsFromDataUrl(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const size = 64;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, size, size);
+            const data = ctx.getImageData(0, 0, size, size).data;
+
+            const counts = {};
+            let totalSamples = 0;
+
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i + 3] < 128) continue;
+              const name = rgbToVietnameseColorName(data[i], data[i + 1], data[i + 2]);
+              counts[name] = (counts[name] || 0) + 1;
+              totalSamples++;
+            }
+
+            if (!totalSamples) return resolve([]);
+
+            const ranked = Object.entries(counts)
+              .filter(([, cnt]) => cnt / totalSamples >= 0.06)
+              .sort((a, b) => b[1] - a[1])
+              .map(([name]) => name);
+
+            resolve(ranked.slice(0, 4));
+          } catch (err) {
+            resolve([]);
+          }
+        };
+        img.onerror = () => resolve([]);
+        img.src = dataUrl;
+      });
+    }
+
+    async function detectColorsFromImages(imgs, forceFill = false) {
+      const colorEl = document.getElementById("p-colors");
+      if (!colorEl || !imgs || !imgs.length) return;
+      if (!forceFill && colorEl.value.trim()) return;
+
+      const foundSet = new Set();
+      for (const src of imgs.slice(0, 4)) {
+        const cols = await extractDominantColorsFromDataUrl(src);
+        cols.forEach(c => foundSet.add(c));
+      }
+
+      const list = Array.from(foundSet).slice(0, 4);
+      if (list.length) {
+        colorEl.value = list.join(", ");
+        saveProductDraftFromDom();
+        autoFillProductPost(false);
+        showToast("Đã tự nhận diện màu: " + colorEl.value);
+      } else if (forceFill) {
+        showToast("Ảnh này khó nhận diện màu tự động, bạn nhập tay giúp nhé.");
+      }
     }
 
     // ==========================================
@@ -2844,7 +2941,7 @@
       showToast("Đã lưu cấu hình Cloud & bảo mật!");
     }
 
-    // PRODUCT FORM RENDER WITH SOLD BUFF & INPUT PRESERVATION
+    // PRODUCT FORM WITH AUTO COLOR DETECTION & SOLD BUFF
     function renderAdminProducts() {
       const ep = editingProductId ? state.products.find(p => p.id === editingProductId) : null;
       const draft = productFormDraft || {
@@ -2853,7 +2950,7 @@
         stock: ep ? (ep.stock ?? 50) : 50,
         sold: ep ? (ep.sold ?? 120) : 120,
         sizes: ep ? (ep.sizes || "") : "S, M, L, XL",
-        colors: ep ? (ep.colors || "") : "Đen, Trắng, Kem",
+        colors: ep ? (ep.colors || "") : "",
         price: ep ? ep.platformPrice : 149000,
         profit: ep ? ep.platformProfit : 28000,
         share: ep ? ep.adminSharePercent : 60,
@@ -2892,7 +2989,6 @@
             </div>
           </div>
 
-          <!-- LƯỢT BÁN TĂNG UY TÍN -->
           <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-2.5 space-y-1.5">
             <div class="flex items-center justify-between">
               <label class="text-xs font-extrabold text-amber-900">Lượt bán hiển thị (Tăng uy tín)</label>
@@ -2911,8 +3007,13 @@
               <input required id="p-sizes" value="${draft.sizes.replace(/"/g, '&quot;')}" onblur="autoFillProductPost(false)" placeholder="S, M, L, XL..." class="w-full mt-1 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
             </div>
             <div>
-              <label class="text-xs font-bold">Màu sắc *</label>
-              <input required id="p-colors" value="${draft.colors.replace(/"/g, '&quot;')}" onblur="autoFillProductPost(false)" placeholder="Đen, Trắng, Kem..." class="w-full mt-1 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold">Màu sắc *</label>
+                <button type="button" onclick="const ep = editingProductId ? state.products.find(p => p.id === editingProductId) : null; const imgs = tempProductImages.length ? tempProductImages : (ep ? ep.images : []); detectColorsFromImages(imgs, true);" class="text-[11px] font-bold text-indigo-600 hover:underline">
+                  Tự nhận màu
+                </button>
+              </div>
+              <input required id="p-colors" value="${draft.colors.replace(/"/g, '&quot;')}" onblur="autoFillProductPost(false)" placeholder="Tự nhận khi tải ảnh..." class="w-full mt-1 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
             </div>
           </div>
 
@@ -2955,7 +3056,7 @@
           </div>
 
           <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/80 space-y-2">
-            <label class="text-xs font-bold block text-slate-800">Tải ảnh sản phẩm (Chọn từ máy hoặc dán link ảnh HTML)</label>
+            <label class="text-xs font-bold block text-slate-800">Tải ảnh sản phẩm (Tự nhận màu khi tải lên)</label>
             <div class="flex gap-1.5">
               <input id="p-img-url-input" type="url" placeholder="Dán link ảnh https://... vào đây" class="flex-1 px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
               <button type="button" onclick="addProductImageUrl()" class="px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold shrink-0">+ Thêm Link</button>
@@ -2993,7 +3094,7 @@
               <img src="${p.images[0] || ''}" class="w-12 h-12 rounded-lg object-cover shrink-0" />
               <div class="min-w-0 flex-1">
                 <p class="font-bold text-xs truncate">${p.name}</p>
-                <p class="text-[11px] text-slate-500">Đã bán: <b>${p.sold || 0}</b> • Kho: <b>${p.stock ?? 0}</b> • Size: <b>${p.sizes || 'Chuẩn'}</b></p>
+                <p class="text-[11px] text-slate-500">Đã bán: <b>${p.sold || 0}</b> • Kho: <b>${p.stock ?? 0}</b> • Màu: <b>${p.colors || 'Đủ màu'}</b></p>
                 <p class="text-xs text-slate-500">Giá: <b>${fmtMoney(p.platformPrice)}</b> | Admin: <b class="text-indigo-600">+${fmtMoney(p.adminProfit)}</b> | CTV: <b class="text-emerald-600">+${fmtMoney(p.ctvCommission)}</b></p>
               </div>
               <div class="flex flex-col gap-1">
@@ -3029,7 +3130,7 @@
       render();
     }
 
-    function addProductImageUrl() {
+    async function addProductImageUrl() {
       saveProductDraftFromDom();
       const inp = document.getElementById("p-img-url-input");
       const url = (inp?.value || "").trim();
@@ -3041,6 +3142,9 @@
       tempProductImages.push(url);
       if (inp) inp.value = "";
       refreshProductImagePreview();
+      const ep = editingProductId ? state.products.find(p => p.id === editingProductId) : null;
+      const imgsForColor = tempProductImages.length ? tempProductImages : (ep ? ep.images : []);
+      await detectColorsFromImages(imgsForColor, false);
       autoFillProductPost(false);
       showToast("Đã thêm link ảnh sản phẩm!");
     }
@@ -3069,12 +3173,15 @@
         const ep = state.products.find(p => p.id === editingProductId);
         if (ep) tempProductImages = [...ep.images];
       }
-      showToast("Đang nén & tải ảnh...");
+      showToast("Đang nén, tải ảnh & nhận diện màu...");
       for (const f of files) {
         const compressed = await compressImage(f, 800, 0.72);
         tempProductImages.push(compressed);
       }
       refreshProductImagePreview();
+      const ep = editingProductId ? state.products.find(p => p.id === editingProductId) : null;
+      const imgsForColor = tempProductImages.length ? tempProductImages : (ep ? ep.images : []);
+      await detectColorsFromImages(imgsForColor, false);
       autoFillProductPost(false);
     }
 
@@ -3104,7 +3211,7 @@
       const name = document.getElementById("p-name").value.trim();
       const category = document.getElementById("p-cat").value;
       const sizes = document.getElementById("p-sizes").value.trim();
-      const colors = document.getElementById("p-colors").value.trim();
+      const colors = document.getElementById("p-colors").value.trim() || "Đa màu";
       const stock = Math.max(0, Number(document.getElementById("p-stock").value || 0));
       const sold = Math.max(0, Number(document.getElementById("p-sold")?.value || 0));
       const details = (document.getElementById("p-details")?.value || "").trim();
@@ -3184,7 +3291,7 @@
       const synced = await syncToCloud();
 
       if (!isEdit) {
-        await sendTelegramAlert(`<b>SẢN PHẨM MỚI LÊN SÀN</b>\n• Tên SP: <b>${name}</b>\n• Đơn giá: <b>${fmtMoney(platformPrice)}</b> | Hoa hồng CTV: <b>+${fmtMoney(ctvCommission)}</b>\n• Lượt bán: ${sold} | Kho: ${stock}`);
+        await sendTelegramAlert(`<b>SẢN PHẨM MỚI LÊN SÀN</b>\n• Tên SP: <b>${name}</b>\n• Đơn giá: <b>${fmtMoney(platformPrice)}</b> | Hoa hồng CTV: <b>+${fmtMoney(ctvCommission)}</b>\n• Màu: ${colors} | Lượt bán: ${sold} | Kho: ${stock}`);
       }
       showToast(synced ? `Đã lưu giá ${fmtMoney(platformPrice)} & đồng bộ Cloud!` : `Đã lưu giá ${fmtMoney(platformPrice)} trên máy!`);
       render();

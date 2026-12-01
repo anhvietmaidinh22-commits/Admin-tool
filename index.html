@@ -179,8 +179,8 @@
     const DEFAULT_SUPABASE_URL = "https://bwepqpeyhfxynzwgfmvy.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_OBzO0_uh7KINBaDF_uy3fw_gMIfvwyt";
     const DEFAULT_BRAND_IMG = "https://i.ibb.co/yc5PbqgN/1796118799117.png";
-    const STORAGE_KEY = "vietanh_shop_v19_state";
-    const SESSION_UID_KEY = "vietanh_session_uid_v19";
+    const STORAGE_KEY = "vietanh_shop_v20_state";
+    const SESSION_UID_KEY = "vietanh_session_uid_v20";
 
     const VN_BANKS = [
       "MB Bank", "Vietcombank", "Techcombank", "BIDV", "VietinBank",
@@ -348,6 +348,7 @@
     let productFormDraft = null;
     let chatHistory = [];
     let popupIndex = 0;
+    let lastLocalSaveTs = 0;
 
     let memberSearchQuery = "";
     let memberRoleFilter = "all";
@@ -437,7 +438,6 @@
       return false;
     }
 
-    // Save current product form inputs without re-rendering
     function saveProductDraftFromDom() {
       const nameEl = document.getElementById("p-name");
       if (!nameEl) return;
@@ -447,8 +447,8 @@
         stock: document.getElementById("p-stock")?.value || "50",
         sizes: document.getElementById("p-sizes")?.value || "",
         colors: document.getElementById("p-colors")?.value || "",
-        price: document.getElementById("p-price")?.value || "150000",
-        profit: document.getElementById("p-profit")?.value || "50000",
+        price: document.getElementById("p-price")?.value || "149000",
+        profit: document.getElementById("p-profit")?.value || "28000",
         share: document.getElementById("p-share")?.value || "60",
         details: document.getElementById("p-details")?.value || "",
         post: document.getElementById("p-post")?.value || "",
@@ -660,13 +660,14 @@
     // 3. CLOUD SYNC (SUPABASE REST API) & TELEGRAM
     // ==========================================
     async function syncToCloud() {
+      lastLocalSaveTs = Date.now();
       ensureUserRefCodes();
       saveLocal();
       const { sbUrl, sbKey } = state.settings;
       const dot = document.getElementById("cloud-status-dot");
       if (!sbUrl || !sbKey) {
         if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
-        return;
+        return false;
       }
       try {
         const res = await fetch(`${sbUrl.replace(/\/$/, "")}/rest/v1/vietanh_store`, {
@@ -683,14 +684,23 @@
             updated_at: new Date().toISOString()
           })
         });
-        if (res.ok && dot) dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
-        else if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+        if (res.ok) {
+          if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+          return true;
+        }
+        if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+        return false;
       } catch (e) {
         if (dot) dot.className = "w-2.5 h-2.5 rounded-full bg-red-500";
+        return false;
       }
     }
 
     async function pullFromCloud(silent = true, forceRender = false) {
+      // Prevent stale cloud snapshot from overwriting a save that happened in the last 10s
+      if (!forceRender && Date.now() - lastLocalSaveTs < 10000) {
+        return;
+      }
       const { sbUrl, sbKey } = state.settings;
       const dot = document.getElementById("cloud-status-dot");
       if (!sbUrl || !sbKey) {
@@ -1307,7 +1317,6 @@
             </div>
           </div>
 
-          <!-- CHI TIẾT SẢN PHẨM -->
           <div class="bg-white border border-slate-200 rounded-2xl p-3 space-y-1.5">
             <h3 class="text-xs font-extrabold text-slate-900 uppercase flex items-center gap-1.5">
               <i data-lucide="info" class="w-3.5 h-3.5 text-indigo-600"></i> Chi Tiết Sản Phẩm
@@ -2379,9 +2388,20 @@
               <input required id="ed-m-phone" value="${u.phone}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
             </div>
             <div>
-              <label class="text-xs font-bold text-slate-700">Số dư ví (đ) *</label>
+              <label class="text-xs font-bold text-slate-700">Số dư ví hiện tại (đ) *</label>
               <input required id="ed-m-bal" type="number" value="${u.balance || 0}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold" />
             </div>
+          </div>
+
+          <!-- QUICK BONUS TOP-UP SO ADMIN CAN ADD MISSING COMMISSION EASILY -->
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="flex-1">
+              <label class="text-[11px] font-bold text-emerald-900 block">Cộng thêm hoa hồng bù (đ)</label>
+              <input id="ed-m-add-bonus" type="number" min="0" placeholder="VD: 7200" class="w-full mt-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-white text-xs font-bold" />
+            </div>
+            <button type="button" onclick="const add=Number(document.getElementById('ed-m-add-bonus').value||0); const bal=document.getElementById('ed-m-bal'); if(add>0){bal.value=Number(bal.value||0)+add; document.getElementById('ed-m-add-bonus').value=''; showToast('Đã cộng thêm '+fmtMoney(add)+' vào ô số dư!');}" class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-bold text-xs mt-4 shrink-0">
+              + Cộng Bù
+            </button>
           </div>
 
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
@@ -2432,12 +2452,13 @@
       const finalBankAcc = document.getElementById("ed-m-bank-acc").value.trim();
       const finalBankHolder = document.getElementById("ed-m-bank-holder").value.trim().toUpperCase();
       const newPass = document.getElementById("ed-m-pass").value.trim();
+      const extraBonus = Number(document.getElementById("ed-m-add-bonus")?.value || 0);
 
       state.users[idx] = {
         ...u,
         name: document.getElementById("ed-m-name").value.trim(),
         phone: document.getElementById("ed-m-phone").value.trim(),
-        balance: Number(document.getElementById("ed-m-bal").value || 0),
+        balance: Number(document.getElementById("ed-m-bal").value || 0) + extraBonus,
         bankName: finalBankAcc ? finalBankName : (u.bankName || ""),
         bankAccount: finalBankAcc,
         bankHolder: finalBankHolder,
@@ -2824,8 +2845,8 @@
         stock: ep ? (ep.stock ?? 50) : 50,
         sizes: ep ? (ep.sizes || "") : "S, M, L, XL",
         colors: ep ? (ep.colors || "") : "Đen, Trắng, Kem",
-        price: ep ? ep.platformPrice : 150000,
-        profit: ep ? ep.platformProfit : 50000,
+        price: ep ? ep.platformPrice : 149000,
+        profit: ep ? ep.platformProfit : 28000,
         share: ep ? ep.adminSharePercent : 60,
         details: ep ? (ep.details || "") : "",
         post: ep ? getAutoPostText(ep) : "",
@@ -2873,7 +2894,6 @@
             </div>
           </div>
 
-          <!-- CHI TIẾT SẢN PHẨM -->
           <div>
             <label class="text-xs font-bold">Chi tiết sản phẩm (Chất liệu, mô tả, chính sách...)</label>
             <textarea id="p-details" rows="3" onblur="autoFillProductPost(false)" placeholder="Nhập chi tiết sản phẩm: chất liệu, form dáng, công dụng, đổi trả..." class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs">${draft.details}</textarea>
@@ -2898,7 +2918,7 @@
                 <span>Tỷ lệ chênh lệch Admin: <b id="lbl-admin-pct" class="text-indigo-700">${initShare}%</b></span>
                 <span>Tiền CTV ăn được: <b id="lbl-ctv-pct" class="text-emerald-700">${100 - initShare}%</b></span>
               </div>
-              <input id="p-share" type="range" min="51" max="90" value="${initShare}" oninput="recalcProfit()" class="w-full accent-indigo-600 mt-1" />
+              <input id="p-share" type="range" min="10" max="90" value="${initShare}" oninput="recalcProfit()" class="w-full accent-indigo-600 mt-1" />
             </div>
             <div class="grid grid-cols-2 gap-2 bg-white p-2.5 rounded-xl border border-indigo-100 text-xs">
               <div>
@@ -3076,33 +3096,74 @@
         ? tempProductImages
         : ["https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80"];
 
-      let postContent = document.getElementById("p-post").value.trim();
-      if (!postContent) {
-        postContent = generatePostFromFields(name, platformPrice, sizes, colors, stock, details, imgs.length > 0);
-      }
+      const postContent = generatePostFromFields(name, platformPrice, sizes, colors, stock, details, imgs.length > 0);
+      const userEditedPost = document.getElementById("p-post").value.trim();
+      const finalPost = userEditedPost ? userEditedPost : postContent;
 
       const isEdit = !!editingProductId;
       if (editingProductId) {
         const idx = state.products.findIndex(p => p.id === editingProductId);
         if (idx > -1) {
-          state.products[idx] = { ...state.products[idx], name, category, sizes, colors, stock, details, platformPrice, platformProfit, adminSharePercent, adminProfit, ctvCommission, postContent, sourceLink, images: imgs };
+          const targetId = editingProductId;
+          state.products[idx] = {
+            ...state.products[idx],
+            name,
+            category,
+            sizes,
+            colors,
+            stock,
+            details,
+            platformPrice,
+            platformProfit,
+            adminSharePercent,
+            adminProfit,
+            ctvCommission,
+            postContent: finalPost,
+            sourceLink,
+            images: imgs
+          };
+          // Also sync pending orders of this product so CTV receives updated commission upon approval
+          state.orders.forEach(o => {
+            if (o.productId === targetId && o.status === "pending") {
+              const q = Math.max(1, Number(o.qty || 1));
+              o.productName = name;
+              o.codAmount = platformPrice * q;
+              o.ctvCommission = ctvCommission * q;
+              o.adminProfit = adminProfit * q;
+            }
+          });
         }
         editingProductId = null;
       } else {
         state.products.unshift({
           id: "sp_" + Date.now(),
-          name, category, sizes, colors, stock, details, platformPrice, platformProfit, adminSharePercent, adminProfit, ctvCommission, postContent, sourceLink,
-          images: imgs, active: true, sold: 0
+          name,
+          category,
+          sizes,
+          colors,
+          stock,
+          details,
+          platformPrice,
+          platformProfit,
+          adminSharePercent,
+          adminProfit,
+          ctvCommission,
+          postContent: finalPost,
+          sourceLink,
+          images: imgs,
+          active: true,
+          sold: 0
         });
       }
+
       tempProductImages = [];
       productFormDraft = null;
-      await syncToCloud();
+      const synced = await syncToCloud();
 
       if (!isEdit) {
         await sendTelegramAlert(`<b>SẢN PHẨM MỚI LÊN SÀN</b>\n• Tên SP: <b>${name}</b>\n• Đơn giá: <b>${fmtMoney(platformPrice)}</b> | Hoa hồng CTV: <b>+${fmtMoney(ctvCommission)}</b>\n• Size: ${sizes} | Màu: ${colors} | SL: ${stock}`);
       }
-      showToast("Đã lưu sản phẩm & đồng bộ lên Cloud!");
+      showToast(synced ? `Đã lưu giá ${fmtMoney(platformPrice)} (HH +${fmtMoney(ctvCommission)}) & đồng bộ Cloud!` : `Đã lưu giá ${fmtMoney(platformPrice)} trên máy!`);
       render();
     }
 

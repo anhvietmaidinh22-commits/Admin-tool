@@ -174,18 +174,25 @@
 
   <script>
     // ==========================================
-    // 1. SUPABASE CLOUD & DEFAULT STATE CONFIG
+    // 1. SUPABASE CLOUD & PERSISTENT SESSION CONFIG
     // ==========================================
     const DEFAULT_SUPABASE_URL = "https://bwepqpeyhfxynzwgfmvy.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_OBzO0_uh7KINBaDF_uy3fw_gMIfvwyt";
     const DEFAULT_BRAND_IMG = "https://i.ibb.co/yc5PbqgN/1796118799117.png";
-    const STORAGE_KEY = "vietanh_shop_v12_state";
-    const SESSION_UID_KEY = "vietanh_session_uid_v12";
+    const STORAGE_KEY = "vietanh_shop_v14_state";
+    const SESSION_UID_KEY = "vietanh_session_uid_v14";
 
     const VN_BANKS = [
       "MB Bank", "Vietcombank", "Techcombank", "BIDV", "VietinBank",
       "ACB", "VPBank", "TPBank", "Sacombank", "VIB", "HDBank", "Vikki Bank", "Ngân hàng khác"
     ];
+
+    const BANNER_THEMES = {
+      indigo: { label: "Xanh Tím Sang Trọng", c1: "#312e81", c2: "#6d28d9", accent: "#a5b4fc", badgeBg: "#4f46e5" },
+      crimson: { label: "Đỏ Cam Bùng Nổ", c1: "#991b1b", c2: "#ea580c", accent: "#fde047", badgeBg: "#dc2626" },
+      emerald: { label: "Xanh Ngọc Phát Tài", c1: "#065f46", c2: "#0284c7", accent: "#6ee7b7", badgeBg: "#059669" },
+      gold: { label: "Đen Vàng VIP", c1: "#111827", c2: "#374151", accent: "#fbbf24", badgeBg: "#d97706" }
+    };
 
     const DEFAULT_CSKH_PERMS = {
       manageOrders: true,
@@ -304,7 +311,7 @@
     };
 
     let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState;
-    let sessionUserId = localStorage.getItem(SESSION_UID_KEY) || "";
+    let sessionUserId = localStorage.getItem(SESSION_UID_KEY) || sessionStorage.getItem(SESSION_UID_KEY) || "";
     let activeTab = "home";
     let selectedCategory = "Tất cả";
     let searchQuery = "";
@@ -314,7 +321,6 @@
     let chatHistory = [];
     let popupIndex = 0;
 
-    // Member management filters for Admin/CSKH
     let memberSearchQuery = "";
     let memberRoleFilter = "all";
 
@@ -323,6 +329,16 @@
       size: "",
       color: "",
       qty: 1
+    };
+
+    // Banner generator preview state
+    let generatedBannerDataUrl = "";
+    let bannerGenState = {
+      badge: "HOT CTV 0 ĐỒNG",
+      title: "THƯỞNG NÓNG CTV MỚI TUẦN NÀY",
+      subtitle: "Chốt đơn nhận hoa hồng sau duyệt • Hỗ trợ ship COD toàn quốc",
+      theme: "indigo",
+      prompt: ""
     };
 
     function ensureUserRefCodes() {
@@ -359,14 +375,20 @@
       if (userObj && userObj.id) {
         sessionUserId = userObj.id;
         localStorage.setItem(SESSION_UID_KEY, sessionUserId);
+        sessionStorage.setItem(SESSION_UID_KEY, sessionUserId);
       } else {
         sessionUserId = "";
         localStorage.removeItem(SESSION_UID_KEY);
+        sessionStorage.removeItem(SESSION_UID_KEY);
       }
     }
 
     function saveLocal() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (sessionUserId) {
+        localStorage.setItem(SESSION_UID_KEY, sessionUserId);
+        sessionStorage.setItem(SESSION_UID_KEY, sessionUserId);
+      }
     }
 
     function isUserTypingOrModalOpen() {
@@ -382,7 +404,179 @@
     }
 
     // ==========================================
-    // 2. CLOUD SYNC (SUPABASE REST API) & TELEGRAM
+    // 2. BANNER IMAGE GENERATOR (FROM INFO OR PROMPT)
+    // ==========================================
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const words = (text || "").split(/\s+/).filter(Boolean);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? cur + " " + w : w;
+        if (ctx.measureText(test).width <= maxWidth) {
+          cur = test;
+        } else {
+          if (cur) lines.push(cur);
+          cur = w;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function parsePromptToBannerConfig(promptText) {
+      const raw = (promptText || "").trim();
+      const lower = raw.toLowerCase();
+
+      let theme = "indigo";
+      if (lower.includes("đỏ") || lower.includes("cam") || lower.includes("hot") || lower.includes("flash") || lower.includes("nóng")) {
+        theme = "crimson";
+      } else if (lower.includes("xanh") || lower.includes("ngọc") || lower.includes("mới") || lower.includes("ref") || lower.includes("ví")) {
+        theme = "emerald";
+      } else if (lower.includes("đen") || lower.includes("vàng") || lower.includes("vip") || lower.includes("sang")) {
+        theme = "gold";
+      }
+
+      let badge = bannerGenState.badge || "THÔNG BÁO MỚI";
+      if (lower.includes("50k") || lower.includes("thưởng")) badge = "THƯỞNG NÓNG CTV";
+      else if (lower.includes("ref") || lower.includes("mời")) badge = "TUYỂN REF NHẬN THƯỞNG";
+      else if (lower.includes("hàng") || lower.includes("kho") || lower.includes("sỉ")) badge = "HÀNG MỚI VỀ KHO";
+      else if (lower.includes("rút") || lower.includes("hoa hồng")) badge = "HOA HỒNG HẤP DẪN";
+
+      const title = raw ? raw.toUpperCase() : (state.settings.bannerTitle || "THÔNG BÁO VIET ANH SHOP");
+      const subtitle = `${state.settings.shopName || "VIET ANH SHOP"} • ${state.settings.slogan || "Kho Sỉ & Dropship CTV 0 Đồng"}`;
+
+      return { badge, title, subtitle, theme };
+    }
+
+    function drawBannerCanvas({ badge, title, subtitle, theme }) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 960;
+      canvas.height = 460;
+      const ctx = canvas.getContext("2d");
+      const th = BANNER_THEMES[theme] || BANNER_THEMES.indigo;
+
+      // Gradient background
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, th.c1);
+      grad.addColorStop(1, th.c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Decorative circles
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.beginPath();
+      ctx.arc(830, 80, 170, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(120, 420, 140, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Badge pill
+      const badgeText = (badge || "THÔNG BÁO").toUpperCase();
+      ctx.font = "800 20px 'Be Vietnam Pro', sans-serif";
+      const badgeW = Math.min(420, Math.max(180, ctx.measureText(badgeText).width + 44));
+      ctx.fillStyle = th.badgeBg;
+      ctx.beginPath();
+      ctx.roundRect(54, 52, badgeW, 42, 21);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.textBaseline = "middle";
+      ctx.fillText(badgeText, 76, 73);
+
+      // Main title
+      ctx.font = "800 44px 'Be Vietnam Pro', sans-serif";
+      ctx.fillStyle = "#ffffff";
+      const titleLines = wrapCanvasText(ctx, title, 630).slice(0, 3);
+      let yPos = 138;
+      for (const line of titleLines) {
+        ctx.fillText(line, 54, yPos);
+        yPos += 54;
+      }
+
+      // Subtitle
+      ctx.font = "600 23px 'Be Vietnam Pro', sans-serif";
+      ctx.fillStyle = th.accent;
+      const subLines = wrapCanvasText(ctx, subtitle, 630).slice(0, 2);
+      yPos = Math.max(yPos + 10, 315);
+      for (const line of subLines) {
+        ctx.fillText(line, 54, yPos);
+        yPos += 32;
+      }
+
+      // Shop brand footer tag
+      ctx.font = "700 18px 'Be Vietnam Pro', sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.fillText(state.settings.shopName || "VIET ANH SHOP", 54, 412);
+
+      // Right badge / emblem circle
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(800, 230, 86, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.16)";
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = th.accent;
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 30px 'Be Vietnam Pro', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("VA", 800, 220);
+      ctx.font = "700 16px 'Be Vietnam Pro', sans-serif";
+      ctx.fillStyle = th.accent;
+      ctx.fillText("CHÍNH HÃNG", 800, 252);
+      ctx.restore();
+
+      return canvas.toDataURL("image/jpeg", 0.86);
+    }
+
+    function generateBannerFromForm() {
+      const badge = (document.getElementById("gen-bn-badge")?.value || "THÔNG BÁO").trim();
+      const title = (document.getElementById("gen-bn-title")?.value || "").trim() || (state.settings.bannerTitle || "THÔNG BÁO MỚI");
+      const subtitle = (document.getElementById("gen-bn-sub")?.value || "").trim() || (state.settings.bannerDesc || "");
+      const theme = document.getElementById("gen-bn-theme")?.value || "indigo";
+      bannerGenState = { ...bannerGenState, badge, title, subtitle, theme };
+      generatedBannerDataUrl = drawBannerCanvas({ badge, title, subtitle, theme });
+      render();
+      showToast("Đã tạo ảnh banner từ thông tin!");
+    }
+
+    function generateBannerFromPrompt() {
+      const promptVal = (document.getElementById("gen-bn-prompt")?.value || "").trim();
+      if (!promptVal) return showToast("Vui lòng nhập câu lệnh mô tả banner!");
+      bannerGenState.prompt = promptVal;
+      const parsed = parsePromptToBannerConfig(promptVal);
+      bannerGenState = { ...bannerGenState, ...parsed };
+      generatedBannerDataUrl = drawBannerCanvas(parsed);
+      render();
+      showToast("Đã tạo ảnh banner từ câu lệnh!");
+    }
+
+    function applyGeneratedBannerToNotice() {
+      if (!generatedBannerDataUrl) return showToast("Hãy tạo ảnh banner trước!");
+      state.settings.bannerImage = generatedBannerDataUrl;
+      if (state.settings.popupItems && state.settings.popupItems[0]) {
+        state.settings.popupItems[0].image = generatedBannerDataUrl;
+      }
+      const urlInp = document.getElementById("set-bimg-url");
+      if (urlInp) urlInp.value = "";
+      render();
+      showToast("Đã gán ảnh banner vào thông báo! Nhớ bấm Lưu để đồng bộ.");
+    }
+
+    function downloadGeneratedBanner() {
+      if (!generatedBannerDataUrl) return showToast("Hãy tạo ảnh banner trước!");
+      const a = document.createElement("a");
+      a.href = generatedBannerDataUrl;
+      a.download = "banner_vietanhshop.jpg";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // ==========================================
+    // 3. CLOUD SYNC (SUPABASE REST API) & TELEGRAM
     // ==========================================
     async function syncToCloud() {
       ensureUserRefCodes();
@@ -468,7 +662,7 @@
     }
 
     // ==========================================
-    // 3. POPUP ANNOUNCEMENT MODAL
+    // 4. POPUP ANNOUNCEMENT MODAL
     // ==========================================
     function getPopupList() {
       const s = state.settings;
@@ -522,7 +716,7 @@
     }
 
     // ==========================================
-    // 4. AUTO-GENERATE POST FOR CTV FROM PRODUCT
+    // 5. AUTO-GENERATE POST FOR CTV FROM PRODUCT
     // ==========================================
     function generatePostFromFields(name, price, sizes, colors, stock, hasImages = true) {
       const cleanName = (name || "Sản Phẩm Mới").trim();
@@ -562,7 +756,7 @@
     }
 
     // ==========================================
-    // 5. COMPACT CHATBOT
+    // 6. COMPACT CHATBOT
     // ==========================================
     function toggleChatbot() {
       const box = document.getElementById("chatbot-box");
@@ -696,7 +890,7 @@
     }
 
     // ==========================================
-    // 6. HELPERS & ROLE-AWARE NAVIGATION
+    // 7. HELPERS & ROLE-AWARE NAVIGATION
     // ==========================================
     const fmtMoney = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
 
@@ -830,7 +1024,7 @@
     }
 
     // ==========================================
-    // 7. HOME / MARKETPLACE VIEW
+    // 8. HOME / MARKETPLACE VIEW
     // ==========================================
     function renderHome() {
       const s = state.settings;
@@ -918,7 +1112,7 @@
     }
 
     // ==========================================
-    // 8. CTV POST TOOL, SHOPEE-STYLE ORDER MODAL & TELEGRAM
+    // 9. CTV POST TOOL, SHOPEE-STYLE ORDER MODAL & TELEGRAM
     // ==========================================
     function copyProductPost(pid) {
       const p = state.products.find(x => x.id === pid);
@@ -1202,7 +1396,7 @@
     }
 
     // ==========================================
-    // 9. ORDERS, DEDICATED REF TAB & CLEAR WALLET
+    // 10. ORDERS, DEDICATED REF TAB & CLEAR WALLET
     // ==========================================
     const statusMap = {
       pending: { label: "Chờ sàn duyệt", cls: "bg-amber-100 text-amber-700" },
@@ -1682,7 +1876,7 @@
     }
 
     // ==========================================
-    // 11. ACCOUNT VIEW, MEMBER MANAGEMENT & CSKH ROLE UPGRADE
+    // 11. ACCOUNT VIEW, MEMBER MANAGEMENT, CSKH ROLE & BANK EDIT
     // ==========================================
     function renderAdminDrawerContent() {
       const curUser = getCurrentUser();
@@ -1870,7 +2064,6 @@
               <h3 class="font-extrabold text-xs uppercase text-slate-700">Quản Lý Thành Viên & Nâng Cấp CSKH</h3>
             </div>
 
-            <!-- SEARCH & ROLE FILTER -->
             <div class="space-y-2">
               <div class="relative">
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -1886,6 +2079,7 @@
 
             ${filteredMembers.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">Không tìm thấy thành viên phù hợp.</p>` : filteredMembers.map(u => {
               const f1Count = state.users.filter(x => x.id !== u.id && x.refBy && (x.refBy.toUpperCase() === (u.refCode || '').toUpperCase() || x.refBy.toLowerCase() === u.username.toLowerCase())).length;
+              const bankText = formatBankSummary(u);
               return `
                 <div class="p-3 rounded-2xl border ${u.role === 'cskh' ? 'border-indigo-200 bg-indigo-50/35' : 'border-slate-200/80 bg-slate-50/60'} space-y-2 text-xs">
                   <div class="flex items-start justify-between gap-2">
@@ -1902,28 +2096,24 @@
                         </div>
                         <p class="text-[11px] text-slate-500 mt-0.5">@${u.username} • ${u.phone}</p>
                         <p class="text-[11px] text-emerald-600 font-bold mt-0.5">Ví: ${fmtMoney(u.balance)} • Mã Ref: <span class="text-indigo-600">${u.refCode || 'N/A'}</span> • F1: ${f1Count}</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">STK: <b>${bankText || 'Chưa cập nhật'}</b></p>
                       </div>
                     </div>
                   </div>
 
-                  <!-- MEMBER ACTION BUTTONS -->
                   ${isAdmin ? `
                     <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-slate-200/70">
                       <button onclick="openCskhRoleModal('${u.id}')" class="py-1.5 px-2 rounded-lg ${u.role === 'cskh' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'} font-bold text-[11px] flex items-center justify-center gap-1">
                         <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ${u.role === 'cskh' ? 'Quyền CSKH' : 'Nâng CSKH'}
                       </button>
                       <button onclick="openMemberEditModal('${u.id}')" class="py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-[11px] flex items-center justify-center gap-1">
-                        <i data-lucide="user-cog" class="w-3.5 h-3.5"></i> Sửa TV
+                        <i data-lucide="user-cog" class="w-3.5 h-3.5"></i> Sửa TV & STK
                       </button>
                       <button onclick="adminToggleLock('${u.id}')" class="py-1.5 px-2 rounded-lg ${u.locked ? 'bg-emerald-600 text-white' : 'bg-red-50 text-red-600 border border-red-200'} font-bold text-[11px]">
                         ${u.locked ? 'Mở khóa' : 'Khóa TK'}
                       </button>
                     </div>
-                  ` : `
-                    <div class="pt-1 border-t border-slate-200/70 text-[11px] text-slate-500">
-                      Ngân hàng: <b>${formatBankSummary(u) || 'Chưa cập nhật'}</b>
-                    </div>
-                  `}
+                  ` : ''}
                 </div>
               `;
             }).join("")}
@@ -1960,7 +2150,6 @@
       return renderSeparatedAdminSetting(adminSection);
     }
 
-    // UPGRADE / CONFIGURE CSKH ROLE & PERMISSIONS MODAL
     function openCskhRoleModal(uid) {
       const u = state.users.find(x => x.id === uid);
       if (!u) return;
@@ -1984,7 +2173,7 @@
             </select>
           </div>
 
-          <div id="cskh-perms-box" class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-3 space-y-2 ${u.role === 'ctv' ? '' : ''}">
+          <div id="cskh-perms-box" class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-3 space-y-2 ${u.role === 'cskh' ? '' : 'hidden'}">
             <p class="text-xs font-extrabold text-indigo-900">Chọn quyền hỗ trợ cho CSKH này:</p>
             <label class="flex items-center gap-2 text-xs text-slate-800 cursor-pointer">
               <input id="perm-orders" type="checkbox" ${perms.manageOrders ? 'checked' : ''} class="rounded border-slate-300" />
@@ -2006,11 +2195,10 @@
               <input id="perm-members" type="checkbox" ${perms.viewMembers ? 'checked' : ''} class="rounded border-slate-300" />
               <span>Xem danh sách thành viên CTV</span>
             </label>
-            <p class="text-[11px] text-slate-500 pt-1">* CSKH không thể đổi mật khẩu Admin, xóa thành viên hay sửa cấu hình Cloud/Telegram.</p>
           </div>
 
           <button type="submit" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs">
-            Lưu Vai Trò & Phân Quyền
+            Lưu Vai Trò & Đồng Bộ Cloud
           </button>
         </form>
       `);
@@ -2018,36 +2206,36 @@
 
     async function saveCskhRole(e, uid) {
       e.preventDefault();
-      const u = state.users.find(x => x.id === uid);
-      if (!u) return;
+      const idx = state.users.findIndex(x => x.id === uid);
+      if (idx === -1) return;
       const newRole = document.getElementById("cskh-role-select").value;
-      u.role = newRole;
-      if (newRole === "cskh") {
-        u.cskhPerms = {
+      const updatedUser = {
+        ...state.users[idx],
+        role: newRole,
+        cskhPerms: newRole === "cskh" ? {
           manageOrders: !!document.getElementById("perm-orders").checked,
           manageProducts: !!document.getElementById("perm-products").checked,
           manageWithdrawals: !!document.getElementById("perm-withdrawals").checked,
           manageNotice: !!document.getElementById("perm-notice").checked,
           viewMembers: !!document.getElementById("perm-members").checked
-        };
-      } else {
-        u.cskhPerms = null;
-      }
+        } : null
+      };
+      state.users[idx] = updatedUser;
       await syncToCloud();
-      await sendTelegramAlert(`<b>CẬP NHẬT VAI TRÒ NHÂN SỰ</b>\n• Thành viên: <b>${u.name}</b> (@${u.username})\n• Vai trò mới: <b>${newRole === 'cskh' ? 'Nhân Viên CSKH' : 'CTV thường'}</b>`);
+      await sendTelegramAlert(`<b>CẬP NHẬT VAI TRÒ NHÂN SỰ</b>\n• Thành viên: <b>${updatedUser.name}</b> (@${updatedUser.username})\n• Vai trò mới: <b>${newRole === 'cskh' ? 'Nhân Viên CSKH' : 'CTV thường'}</b>`);
       closeModal();
-      showToast(newRole === "cskh" ? `Đã nâng cấp ${u.name} lên CSKH!` : `Đã chuyển ${u.name} về CTV thường.`);
+      showToast(newRole === "cskh" ? `Đã nâng cấp ${updatedUser.name} lên CSKH!` : `Đã chuyển ${updatedUser.name} về CTV thường.`);
       render();
     }
 
-    // FULL MEMBER EDIT MODAL (NAME, PHONE, BALANCE, PASSWORD, DELETE)
     function openMemberEditModal(uid) {
       const u = state.users.find(x => x.id === uid);
       if (!u) return;
+      const curBank = u.bankName || "MB Bank";
       openModal(`
         <form onsubmit="saveMemberDetails(event, '${u.id}')" class="space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-[15px]">Chỉnh Sửa Thành Viên (@${u.username})</h3>
+            <h3 class="font-extrabold text-[15px]">Sửa Thành Viên & STK (@${u.username})</h3>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
 
@@ -2065,12 +2253,29 @@
               <input required id="ed-m-bal" type="number" value="${u.balance || 0}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold" />
             </div>
           </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2.5">
+            <p class="text-xs font-extrabold text-indigo-800">Sửa Tài Khoản Ngân Hàng / STK</p>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Ngân hàng</label>
+              <select id="ed-m-bank-sel" onchange="const c=document.getElementById('ed-m-bank-custom'); if(c) c.classList.toggle('hidden', this.value!=='Ngân hàng khác');" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+                ${buildBankOptionsHtml(curBank)}
+              </select>
+              <input id="ed-m-bank-custom" value="${!VN_BANKS.includes(curBank) ? curBank : ''}" placeholder="Nhập tên ngân hàng khác..." class="w-full mt-1.5 px-3 py-2 rounded-xl border border-slate-200 text-xs ${VN_BANKS.includes(curBank) ? 'hidden' : ''}" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Số tài khoản (STK)</label>
+              <input id="ed-m-bank-acc" value="${u.bankAccount || ''}" placeholder="Nhập lại STK chuẩn..." class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono bg-white" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Tên chủ tài khoản</label>
+              <input id="ed-m-bank-holder" value="${u.bankHolder || ''}" placeholder="VD: NGUYEN VAN A" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs uppercase bg-white" />
+            </div>
+          </div>
+
           <div>
             <label class="text-xs font-bold text-slate-700">Đặt lại mật khẩu mới (Để trống nếu giữ nguyên)</label>
             <input id="ed-m-pass" type="text" placeholder="Nhập mật khẩu mới cho thành viên..." class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
-          </div>
-          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs text-slate-600">
-            <p><b>Mã Ref:</b> ${u.refCode || 'N/A'} • <b>Ngân hàng:</b> ${formatBankSummary(u) || 'Chưa lưu'}</p>
           </div>
 
           <div class="flex gap-2 pt-1">
@@ -2078,7 +2283,7 @@
               Xóa TV
             </button>
             <button type="submit" class="flex-1 py-3 rounded-xl brand-gradient text-white font-extrabold text-xs">
-              Lưu Thay Đổi Thành Viên
+              Lưu Thay Đổi & Đồng Bộ
             </button>
           </div>
         </form>
@@ -2087,16 +2292,32 @@
 
     async function saveMemberDetails(e, uid) {
       e.preventDefault();
-      const u = state.users.find(x => x.id === uid);
-      if (!u) return;
-      u.name = document.getElementById("ed-m-name").value.trim();
-      u.phone = document.getElementById("ed-m-phone").value.trim();
-      u.balance = Number(document.getElementById("ed-m-bal").value || 0);
+      const idx = state.users.findIndex(x => x.id === uid);
+      if (idx === -1) return;
+      const u = state.users[idx];
+
+      const bankSel = document.getElementById("ed-m-bank-sel").value;
+      const bankCustom = (document.getElementById("ed-m-bank-custom")?.value || "").trim();
+      const finalBankName = bankSel === "Ngân hàng khác" && bankCustom ? bankCustom : bankSel;
+      const finalBankAcc = document.getElementById("ed-m-bank-acc").value.trim();
+      const finalBankHolder = document.getElementById("ed-m-bank-holder").value.trim().toUpperCase();
       const newPass = document.getElementById("ed-m-pass").value.trim();
-      if (newPass) u.password = newPass;
+
+      state.users[idx] = {
+        ...u,
+        name: document.getElementById("ed-m-name").value.trim(),
+        phone: document.getElementById("ed-m-phone").value.trim(),
+        balance: Number(document.getElementById("ed-m-bal").value || 0),
+        bankName: finalBankAcc ? finalBankName : (u.bankName || ""),
+        bankAccount: finalBankAcc,
+        bankHolder: finalBankHolder,
+        bankInfo: finalBankAcc ? `${finalBankName} - ${finalBankAcc} - ${finalBankHolder}` : "",
+        password: newPass ? newPass : u.password
+      };
+
       await syncToCloud();
       closeModal();
-      showToast("Đã cập nhật thông tin thành viên!");
+      showToast("Đã cập nhật thông tin & STK thành viên!");
       render();
     }
 
@@ -2115,36 +2336,104 @@
       const s = state.settings;
       if (sec === "set_notice") {
         return `
-          <form onsubmit="saveNoticeSetting(event)" class="bg-white rounded-2xl p-4 border border-slate-200/70 card-shadow space-y-3">
-            <h3 class="font-extrabold text-sm text-indigo-700">Cài Đặt Thông Báo & Ảnh Bìa</h3>
-            <div>
-              <label class="text-xs font-bold">Tên thương hiệu Shop</label>
-              <input id="set-shopname" value="${s.shopName}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          <div class="space-y-3.5">
+            <!-- TRÌNH TẠO BANNER HÌNH ẢNH (ĐIỀN THÔNG TIN HOẶC NHẬP CÂU LỆNH) -->
+            <div class="brand-soft rounded-2xl p-4 border border-indigo-200/80 card-shadow space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-sm text-indigo-900 flex items-center gap-1.5">
+                  <i data-lucide="wand-2" class="w-4 h-4 text-indigo-600"></i> Tạo Banner Hình Ảnh Tự Động
+                </h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-600 text-white">Canvas</span>
+              </div>
+
+              <!-- CÁCH 1: ĐIỀN THÔNG TIN -->
+              <div class="bg-white rounded-xl p-3 border border-indigo-100 space-y-2.5">
+                <p class="text-xs font-extrabold text-slate-800">1. Điền thông tin tạo banner</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="text-[11px] font-bold text-slate-600">Nhãn nổi bật</label>
+                    <input id="gen-bn-badge" value="${bannerGenState.badge}" placeholder="VD: THƯỞNG +50K" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-bold text-slate-600">Tông màu banner</label>
+                    <select id="gen-bn-theme" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold bg-white">
+                      ${Object.entries(BANNER_THEMES).map(([k, v]) => `<option value="${k}" ${bannerGenState.theme===k?'selected':''}>${v.label}</option>`).join("")}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[11px] font-bold text-slate-600">Tiêu đề chính trên banner</label>
+                  <input id="gen-bn-title" value="${bannerGenState.title}" placeholder="VD: CHỐT ĐƠN ĐẦU TIÊN THƯỞNG 50.000Đ" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="text-[11px] font-bold text-slate-600">Mô tả phụ trên banner</label>
+                  <input id="gen-bn-sub" value="${bannerGenState.subtitle}" placeholder="VD: Hỗ trợ ship COD toàn quốc • Hoa hồng sau duyệt" class="w-full mt-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs" />
+                </div>
+                <button type="button" onclick="generateBannerFromForm()" class="w-full py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">
+                  Tạo Banner Từ Thông Tin
+                </button>
+              </div>
+
+              <!-- CÁCH 2: NHẬP CÂU LỆNH -->
+              <div class="bg-white rounded-xl p-3 border border-indigo-100 space-y-2">
+                <p class="text-xs font-extrabold text-slate-800">2. Hoặc nhập câu lệnh tạo banner</p>
+                <div class="flex gap-1.5">
+                  <input id="gen-bn-prompt" value="${bannerGenState.prompt}" placeholder="VD: thưởng nóng ctv 50k màu đỏ cam..." class="flex-1 px-2.5 py-2 rounded-lg border border-slate-200 text-xs" />
+                  <button type="button" onclick="generateBannerFromPrompt()" class="px-3 py-2 rounded-lg bg-slate-900 text-white font-bold text-xs shrink-0">
+                    Sinh Ảnh
+                  </button>
+                </div>
+              </div>
+
+              <!-- XEM TRƯỚC & ÁP DỤNG BANNER VỪA TẠO -->
+              ${generatedBannerDataUrl ? `
+                <div class="bg-white rounded-xl p-3 border border-indigo-200 space-y-2">
+                  <p class="text-[11px] font-bold text-slate-600">Ảnh banner vừa tạo:</p>
+                  <img src="${generatedBannerDataUrl}" alt="Banner Preview" class="w-full rounded-xl border border-slate-200 object-cover" />
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="applyGeneratedBannerToNotice()" class="py-2 rounded-xl brand-gradient text-white font-bold text-xs">
+                      Dùng Làm Ảnh Bìa
+                    </button>
+                    <button type="button" onclick="downloadGeneratedBanner()" class="py-2 rounded-xl bg-slate-100 text-slate-800 font-bold text-xs">
+                      Tải Ảnh Về Máy
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
             </div>
-            <div>
-              <label class="text-xs font-bold">Link Logo Thương Hiệu (HTML URL)</label>
-              <input id="set-logo-url" value="${s.logoImage || DEFAULT_BRAND_IMG}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
-            </div>
-            <div>
-              <label class="text-xs font-bold">Dòng chữ chạy thông báo</label>
-              <input id="set-marquee" value="${s.marquee}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
-            </div>
-            <div>
-              <label class="text-xs font-bold">Tiêu đề bảng thông báo</label>
-              <input id="set-btitle" value="${s.bannerTitle}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
-            </div>
-            <div>
-              <label class="text-xs font-bold">Nội dung bảng thông báo</label>
-              <textarea id="set-bdesc" rows="3" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs">${s.bannerDesc}</textarea>
-            </div>
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
-              <label class="text-xs font-bold block">Ảnh Bìa Thông Báo (Link ảnh hoặc tải từ máy)</label>
-              <input id="set-bimg-url" value="${s.bannerImage || ''}" oninput="state.settings.bannerImage=this.value.trim();" placeholder="Dán link ảnh https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
-              <input type="file" accept="image/*" onchange="handleBannerImageUpload(event)" class="w-full text-xs" />
-              ${s.bannerImage ? `<img src="${s.bannerImage}" class="w-full max-h-36 object-cover rounded-xl mt-1" />` : ''}
-            </div>
-            <button type="submit" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs">Lưu Thông Báo, Đồng Bộ & Báo Tele</button>
-          </form>
+
+            <!-- FORM CÀI ĐẶT THÔNG BÁO CHỮ & ẢNH BÌA -->
+            <form onsubmit="saveNoticeSetting(event)" class="bg-white rounded-2xl p-4 border border-slate-200/70 card-shadow space-y-3">
+              <h3 class="font-extrabold text-sm text-indigo-700">Cài Đặt Nội Dung Thông Báo & Ảnh Bìa</h3>
+              <div>
+                <label class="text-xs font-bold">Tên thương hiệu Shop</label>
+                <input id="set-shopname" value="${s.shopName}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-bold">Link Logo Thương Hiệu (HTML URL)</label>
+                <input id="set-logo-url" value="${s.logoImage || DEFAULT_BRAND_IMG}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-bold">Dòng chữ chạy thông báo</label>
+                <input id="set-marquee" value="${s.marquee}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-bold">Tiêu đề bảng thông báo</label>
+                <input id="set-btitle" value="${s.bannerTitle}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <div>
+                <label class="text-xs font-bold">Nội dung bảng thông báo</label>
+                <textarea id="set-bdesc" rows="3" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs">${s.bannerDesc}</textarea>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+                <label class="text-xs font-bold block">Ảnh Bìa Thông Báo Hiện Tại (Link ảnh hoặc tải từ máy)</label>
+                <input id="set-bimg-url" value="${s.bannerImage && s.bannerImage.startsWith('http') ? s.bannerImage : ''}" oninput="state.settings.bannerImage=this.value.trim();" placeholder="Dán link ảnh https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs" />
+                <input type="file" accept="image/*" onchange="handleBannerImageUpload(event)" class="w-full text-xs" />
+                ${s.bannerImage ? `<img src="${s.bannerImage}" class="w-full max-h-36 object-cover rounded-xl mt-1" />` : ''}
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs">Lưu Thông Báo, Đồng Bộ & Báo Tele</button>
+            </form>
+          </div>
         `;
       }
 
@@ -2271,7 +2560,7 @@
       s.marquee = document.getElementById("set-marquee").value.trim();
       s.bannerTitle = document.getElementById("set-btitle").value.trim();
       s.bannerDesc = document.getElementById("set-bdesc").value.trim();
-      const bUrl = document.getElementById("set-bimg-url").value.trim();
+      const bUrl = (document.getElementById("set-bimg-url")?.value || "").trim();
       if (bUrl) s.bannerImage = bUrl;
       if (s.popupItems && s.popupItems[0]) {
         s.popupItems[0].title = s.bannerTitle;

@@ -179,8 +179,8 @@
     const DEFAULT_SUPABASE_URL = "https://bwepqpeyhfxynzwgfmvy.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_OBzO0_uh7KINBaDF_uy3fw_gMIfvwyt";
     const DEFAULT_BRAND_IMG = "https://i.ibb.co/yc5PbqgN/1796118799117.png";
-    const STORAGE_KEY = "vietanh_shop_v20_state";
-    const SESSION_UID_KEY = "vietanh_session_uid_v20";
+    const STORAGE_KEY = "vietanh_shop_v21_state";
+    const SESSION_UID_KEY = "vietanh_session_uid_v21";
 
     const VN_BANKS = [
       "MB Bank", "Vietcombank", "Techcombank", "BIDV", "VietinBank",
@@ -327,7 +327,7 @@
             "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=80"
           ],
           active: true,
-          sold: 48
+          sold: 148
         }
       ],
       orders: [],
@@ -445,6 +445,7 @@
         name: nameEl.value,
         category: document.getElementById("p-cat")?.value || "Thời trang",
         stock: document.getElementById("p-stock")?.value || "50",
+        sold: document.getElementById("p-sold")?.value || "120",
         sizes: document.getElementById("p-sizes")?.value || "",
         colors: document.getElementById("p-colors")?.value || "",
         price: document.getElementById("p-price")?.value || "149000",
@@ -454,6 +455,15 @@
         post: document.getElementById("p-post")?.value || "",
         source: document.getElementById("p-source")?.value || ""
       };
+    }
+
+    function buffSoldCount(delta) {
+      const soldEl = document.getElementById("p-sold");
+      if (!soldEl) return;
+      const cur = Math.max(0, Number(soldEl.value || 0));
+      soldEl.value = cur + Number(delta || 0);
+      saveProductDraftFromDom();
+      showToast(`Đã tăng thêm +${delta} lượt bán!`);
     }
 
     // ==========================================
@@ -697,7 +707,6 @@
     }
 
     async function pullFromCloud(silent = true, forceRender = false) {
-      // Prevent stale cloud snapshot from overwriting a save that happened in the last 10s
       if (!forceRender && Date.now() - lastLocalSaveTs < 10000) {
         return;
       }
@@ -1217,7 +1226,7 @@
                     ${p.colors ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">Màu: ${p.colors}</p>` : ''}
                     <div class="mt-1.5 flex items-baseline justify-between">
                       <span class="text-indigo-600 font-extrabold text-sm">${fmtMoney(p.platformPrice)}</span>
-                      <span class="text-[10px] text-slate-400">Đã bán ${p.sold || 0}</span>
+                      <span class="text-[11px] font-semibold text-slate-500">Đã bán ${p.sold || 0}</span>
                     </div>
                   </div>
                 </div>
@@ -1283,7 +1292,7 @@
       openModal(`
         <div class="space-y-3.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">${p.category}</span>
+            <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">${p.category} • Đã bán ${p.sold || 0}</span>
             <button onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
 
@@ -1313,7 +1322,7 @@
             <div class="mt-2 bg-slate-50/70 px-3 py-2 rounded-xl text-xs text-slate-600 space-y-1">
               <p><b>Kích thước:</b> ${p.sizes || 'Tiêu chuẩn'}</p>
               <p><b>Màu sắc:</b> ${p.colors || 'Đủ màu'}</p>
-              <p><b>Số lượng kho:</b> ${p.stock ?? 0} sản phẩm</p>
+              <p><b>Số lượng kho:</b> ${p.stock ?? 0} sản phẩm • <b>Lượt bán:</b> ${p.sold || 0}</p>
             </div>
           </div>
 
@@ -2393,7 +2402,6 @@
             </div>
           </div>
 
-          <!-- QUICK BONUS TOP-UP SO ADMIN CAN ADD MISSING COMMISSION EASILY -->
           <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-2.5 flex items-center justify-between gap-2">
             <div class="flex-1">
               <label class="text-[11px] font-bold text-emerald-900 block">Cộng thêm hoa hồng bù (đ)</label>
@@ -2836,13 +2844,14 @@
       showToast("Đã lưu cấu hình Cloud & bảo mật!");
     }
 
-    // PRODUCT FORM RENDER WITHOUT LOSING INPUTS
+    // PRODUCT FORM RENDER WITH SOLD BUFF & INPUT PRESERVATION
     function renderAdminProducts() {
       const ep = editingProductId ? state.products.find(p => p.id === editingProductId) : null;
       const draft = productFormDraft || {
         name: ep ? ep.name : "",
         category: ep ? ep.category : (state.settings.categories.find(c => c !== "Tất cả") || "Thời trang"),
         stock: ep ? (ep.stock ?? 50) : 50,
+        sold: ep ? (ep.sold ?? 120) : 120,
         sizes: ep ? (ep.sizes || "") : "S, M, L, XL",
         colors: ep ? (ep.colors || "") : "Đen, Trắng, Kem",
         price: ep ? ep.platformPrice : 149000,
@@ -2878,9 +2887,22 @@
               </select>
             </div>
             <div>
-              <label class="text-xs font-bold">Số lượng SP *</label>
+              <label class="text-xs font-bold">Số lượng kho *</label>
               <input required id="p-stock" type="number" min="1" value="${draft.stock}" onblur="autoFillProductPost(false)" class="w-full mt-1 px-2.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold" />
             </div>
+          </div>
+
+          <!-- LƯỢT BÁN TĂNG UY TÍN -->
+          <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-extrabold text-amber-900">Lượt bán hiển thị (Tăng uy tín)</label>
+              <div class="flex gap-1">
+                <button type="button" onclick="buffSoldCount(50)" class="px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-bold">+50</button>
+                <button type="button" onclick="buffSoldCount(100)" class="px-2 py-0.5 rounded-md bg-amber-600 text-white text-[10px] font-bold">+100</button>
+                <button type="button" onclick="buffSoldCount(250)" class="px-2 py-0.5 rounded-md bg-orange-600 text-white text-[10px] font-bold">+250</button>
+              </div>
+            </div>
+            <input id="p-sold" type="number" min="0" value="${draft.sold ?? 120}" class="w-full px-3 py-2 rounded-lg border border-amber-200 bg-white text-xs font-extrabold text-slate-900" />
           </div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -2971,7 +2993,7 @@
               <img src="${p.images[0] || ''}" class="w-12 h-12 rounded-lg object-cover shrink-0" />
               <div class="min-w-0 flex-1">
                 <p class="font-bold text-xs truncate">${p.name}</p>
-                <p class="text-[11px] text-slate-500">Size: <b>${p.sizes || 'Chuẩn'}</b> • Màu: <b>${p.colors || 'Đủ màu'}</b> • SL: <b>${p.stock ?? 0}</b></p>
+                <p class="text-[11px] text-slate-500">Đã bán: <b>${p.sold || 0}</b> • Kho: <b>${p.stock ?? 0}</b> • Size: <b>${p.sizes || 'Chuẩn'}</b></p>
                 <p class="text-xs text-slate-500">Giá: <b>${fmtMoney(p.platformPrice)}</b> | Admin: <b class="text-indigo-600">+${fmtMoney(p.adminProfit)}</b> | CTV: <b class="text-emerald-600">+${fmtMoney(p.ctvCommission)}</b></p>
               </div>
               <div class="flex flex-col gap-1">
@@ -3084,6 +3106,7 @@
       const sizes = document.getElementById("p-sizes").value.trim();
       const colors = document.getElementById("p-colors").value.trim();
       const stock = Math.max(0, Number(document.getElementById("p-stock").value || 0));
+      const sold = Math.max(0, Number(document.getElementById("p-sold")?.value || 0));
       const details = (document.getElementById("p-details")?.value || "").trim();
       const platformPrice = Number(document.getElementById("p-price").value);
       const platformProfit = Number(document.getElementById("p-profit").value);
@@ -3112,6 +3135,7 @@
             sizes,
             colors,
             stock,
+            sold,
             details,
             platformPrice,
             platformProfit,
@@ -3122,7 +3146,6 @@
             sourceLink,
             images: imgs
           };
-          // Also sync pending orders of this product so CTV receives updated commission upon approval
           state.orders.forEach(o => {
             if (o.productId === targetId && o.status === "pending") {
               const q = Math.max(1, Number(o.qty || 1));
@@ -3142,6 +3165,7 @@
           sizes,
           colors,
           stock,
+          sold,
           details,
           platformPrice,
           platformProfit,
@@ -3151,8 +3175,7 @@
           postContent: finalPost,
           sourceLink,
           images: imgs,
-          active: true,
-          sold: 0
+          active: true
         });
       }
 
@@ -3161,9 +3184,9 @@
       const synced = await syncToCloud();
 
       if (!isEdit) {
-        await sendTelegramAlert(`<b>SẢN PHẨM MỚI LÊN SÀN</b>\n• Tên SP: <b>${name}</b>\n• Đơn giá: <b>${fmtMoney(platformPrice)}</b> | Hoa hồng CTV: <b>+${fmtMoney(ctvCommission)}</b>\n• Size: ${sizes} | Màu: ${colors} | SL: ${stock}`);
+        await sendTelegramAlert(`<b>SẢN PHẨM MỚI LÊN SÀN</b>\n• Tên SP: <b>${name}</b>\n• Đơn giá: <b>${fmtMoney(platformPrice)}</b> | Hoa hồng CTV: <b>+${fmtMoney(ctvCommission)}</b>\n• Lượt bán: ${sold} | Kho: ${stock}`);
       }
-      showToast(synced ? `Đã lưu giá ${fmtMoney(platformPrice)} (HH +${fmtMoney(ctvCommission)}) & đồng bộ Cloud!` : `Đã lưu giá ${fmtMoney(platformPrice)} trên máy!`);
+      showToast(synced ? `Đã lưu giá ${fmtMoney(platformPrice)} & đồng bộ Cloud!` : `Đã lưu giá ${fmtMoney(platformPrice)} trên máy!`);
       render();
     }
 

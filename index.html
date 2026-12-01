@@ -11,7 +11,6 @@
     * { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background-color: #f4f5f7; color: #111827; padding-bottom: 84px; }
     .va-gradient { background: linear-gradient(135deg, #ff4d4f 0%, #f97316 100%); }
-    .va-text-gradient { background: linear-gradient(135deg, #ff4d4f 0%, #f97316 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
@@ -26,7 +25,7 @@
   <header class="sticky top-0 z-40 glass-nav border-b border-gray-100 px-3.5 py-2.5">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('home')">
-        <!-- CUSTOM VA LOGO (NO TIKTOK) -->
+        <!-- CUSTOM VA LOGO -->
         <div class="w-9 h-9 rounded-xl va-gradient flex items-center justify-center shadow-md shadow-orange-500/20 shrink-0">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
             <path d="M3.5 6L8.5 18L12.5 8.5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -67,6 +66,35 @@
   <!-- MAIN CONTENT CONTAINER -->
   <main id="app-content" class="px-3.5 pt-3 space-y-3.5"></main>
 
+  <!-- FLOATING CHATBOT BUTTON WITH CUSTOM AVATAR -->
+  <button onclick="toggleChatbot()" class="fixed bottom-20 right-4 z-40 w-13 h-13 rounded-full va-gradient p-0.5 shadow-lg shadow-orange-500/35 flex items-center justify-center hover:scale-105 transition" title="Trợ lý CTV 24/7">
+    <img id="bot-fab-avatar" src="https://i.ibb.co/yc5PbqgN/1796118799117.png" alt="Chatbot" class="w-12 h-12 rounded-full object-cover bg-white" />
+    <span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
+  </button>
+
+  <!-- CHATBOT DRAWER -->
+  <div id="chatbot-box" class="fixed bottom-36 right-3 left-3 max-w-md mx-auto z-50 hidden bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col" style="max-height: 72vh;">
+    <div class="va-gradient text-white px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <img id="bot-header-avatar" src="https://i.ibb.co/yc5PbqgN/1796118799117.png" alt="Bot" class="w-9 h-9 rounded-full object-cover border border-white/60 bg-white" />
+        <div>
+          <h4 class="font-extrabold text-xs">Trợ Lý Ảo VIET ANH SHOP</h4>
+          <p class="text-[10px] text-white/90 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-300 inline-block"></span> Giải đáp mọi thắc mắc CTV 24/7</p>
+        </div>
+      </div>
+      <button onclick="toggleChatbot()" class="p-1.5 rounded-full bg-white/15 hover:bg-white/25"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <div id="chat-messages" class="p-3.5 space-y-2.5 overflow-y-auto flex-1 bg-gray-50 text-xs" style="min-height: 240px;"></div>
+
+    <form onsubmit="handleChatSubmit(event)" class="p-2.5 bg-white border-t border-gray-100 flex items-center gap-2">
+      <input id="chat-input" type="text" placeholder="Hỏi bất kỳ điều gì về sản phẩm, đơn hàng, hoa hồng..." class="flex-1 bg-gray-100 rounded-xl px-3 py-2 text-xs focus:outline-none focus:bg-white focus:border focus:border-orange-500" />
+      <button type="submit" class="p-2 rounded-xl va-gradient text-white shrink-0">
+        <i data-lucide="send" class="w-4 h-4"></i>
+      </button>
+    </form>
+  </div>
+
   <!-- BOTTOM NAVIGATION -->
   <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40 glass-nav border-t border-gray-200/80 px-2 py-1.5 flex items-center justify-around">
     <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-orange-600 font-bold">
@@ -89,7 +117,7 @@
 
   <!-- MODAL CONTAINER -->
   <div id="modal-root" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div id="modal-box" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-4 shadow-2xl animate-slide-up"></div>
+    <div id="modal-box" class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto p-4 shadow-2xl"></div>
   </div>
 
   <!-- TOAST NOTIFICATION -->
@@ -102,8 +130,9 @@
     // 1. SUPABASE CLOUD & DEFAULT STATE CONFIG
     // ==========================================
     const DEFAULT_SUPABASE_URL = "https://sigudratdxuzbizuvxbq.supabase.co";
-    const DEFAULT_SUPABASE_KEY = ""; // Admin có thể dán Anon Key trực tiếp trong tab Cài Đặt trên web
-    const STORAGE_KEY = "vietanh_shop_v3_state";
+    const DEFAULT_SUPABASE_KEY = "";
+    const DEFAULT_BRAND_IMG = "https://i.ibb.co/yc5PbqgN/1796118799117.png";
+    const STORAGE_KEY = "vietanh_shop_v5_state";
 
     const defaultState = {
       settings: {
@@ -112,11 +141,14 @@
         marquee: "Chào mừng CTV đến với VIET ANH SHOP! Không cần vốn, không ôm hàng — Copy bài & tải ảnh đăng bán, chốt đơn nhận hoa hồng ngay!",
         bannerTitle: "THƯỞNG NÓNG CTV MỚI TUẦN NÀY",
         bannerDesc: "Chốt đủ 5 đơn đầu tiên thưởng thêm 50.000đ trực tiếp vào ví. Hỗ trợ lên đơn COD toàn quốc!",
-        bannerImage: "",
+        bannerImage: DEFAULT_BRAND_IMG,
+        botAvatar: DEFAULT_BRAND_IMG,
+        defaultCtvAvatar: DEFAULT_BRAND_IMG,
         groupLink: "https://t.me/vietanhenter",
         supportZalo: "0339498650",
         supportTele: "https://t.me/vietanhenter",
         supportNote: "Hỗ trợ duyệt đơn & cấp nguồn hàng từ 08:00 - 22:00 hàng ngày.",
+        botWelcome: "Xin chào! Tôi là trợ lý ảo của VIET ANH SHOP. Bạn muốn tìm hiểu thông tin gì? Hãy chọn nhanh các câu hỏi gợi ý bên dưới hoặc nhắn trực tiếp cho tôi nhé!",
         tgBotToken: "",
         tgChatId: "",
         sbUrl: DEFAULT_SUPABASE_URL,
@@ -124,8 +156,8 @@
         categories: ["Tất cả", "Thời trang", "Phụ kiện", "Đồ Decor", "Mỹ phẩm", "Ăn vặt"]
       },
       users: [
-        { id: "u_admin", username: "admin", password: "123456", name: "Admin Việt Anh", phone: "0339498650", role: "admin", balance: 0, locked: false, bankInfo: "" },
-        { id: "u_ctv1", username: "ctv01", password: "123456", name: "Nguyễn Minh Anh", phone: "0988111222", role: "ctv", balance: 125000, locked: false, bankInfo: "MB Bank - 0988111222 - NGUYEN MINH ANH" }
+        { id: "u_admin", username: "admin", password: "123456", name: "Admin Việt Anh", phone: "0339498650", role: "admin", balance: 0, locked: false, bankInfo: "", avatar: DEFAULT_BRAND_IMG },
+        { id: "u_ctv1", username: "ctv01", password: "123456", name: "Nguyễn Minh Anh", phone: "0988111222", role: "ctv", balance: 125000, locked: false, bankInfo: "MB Bank - 0988111222 - NGUYEN MINH ANH", avatar: DEFAULT_BRAND_IMG }
       ],
       products: [
         {
@@ -214,6 +246,7 @@
     let adminSubTab = "dashboard";
     let editingProductId = null;
     let tempProductImages = [];
+    let chatHistory = [];
 
     function saveLocal() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -297,7 +330,147 @@
     }
 
     // ==========================================
-    // 3. HELPERS (FORMAT, TOAST, IMAGE COMPRESS)
+    // 3. SMART CHATBOT WITH SUGGESTED PROMPTS
+    // ==========================================
+    const BOT_SUGGESTIONS = [
+      "Quy trình bán hàng 0 đồng cho người mới?",
+      "Cách copy bài viết & tải ảnh đăng bán?",
+      "Cách lên đơn COD cho khách hàng?",
+      "Chính sách hoa hồng & điều kiện rút tiền?",
+      "Phí ship & xử lý hoàn hàng như thế nào?",
+      "Danh sách sản phẩm đang bán chạy nhất?",
+      "Liên hệ Admin & vào nhóm CTV ở đâu?"
+    ];
+
+    function toggleChatbot() {
+      const box = document.getElementById("chatbot-box");
+      const isHidden = box.classList.contains("hidden");
+      if (isHidden) {
+        if (chatHistory.length === 0) {
+          chatHistory.push({
+            sender: "bot",
+            isWelcome: true,
+            text: state.settings.botWelcome || "Xin chào! Tôi là trợ lý ảo của VIET ANH SHOP. Bạn cần hỗ trợ gì hôm nay?"
+          });
+        }
+        renderChatMessages();
+        box.classList.remove("hidden");
+        lucide.createIcons();
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById("chat-messages");
+      const botAvt = state.settings.botAvatar || DEFAULT_BRAND_IMG;
+
+      container.innerHTML = chatHistory.map(m => {
+        if (m.sender === "bot") {
+          return `
+            <div class="space-y-2">
+              <div class="flex items-start gap-2">
+                <img src="${botAvt}" class="w-7 h-7 rounded-full object-cover shrink-0 mt-0.5 border border-orange-200 bg-white" />
+                <div class="bg-white border border-gray-200/80 rounded-2xl rounded-tl-xs px-3 py-2.5 text-gray-800 leading-relaxed shadow-2xs max-w-[84%] whitespace-pre-line">${m.text}</div>
+              </div>
+              ${m.isWelcome ? `
+                <div class="pl-9 space-y-1.5">
+                  <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Câu hỏi đề xuất cho bạn:</p>
+                  <div class="flex flex-col gap-1.5 items-start">
+                    ${BOT_SUGGESTIONS.map(q => `
+                      <button onclick="askBotQuick('${q.replace(/'/g, "\\'")}')" class="text-left px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 font-semibold text-[11px] border border-orange-200/70 transition">
+                        💬 ${q}
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          `;
+        }
+        return `
+          <div class="flex justify-end">
+            <div class="va-gradient text-white rounded-2xl rounded-tr-xs px-3 py-2 leading-relaxed shadow-2xs max-w-[82%]">${m.text}</div>
+          </div>
+        `;
+      }).join("");
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function getBotReply(query) {
+      const q = query.toLowerCase().trim();
+      const s = state.settings;
+
+      // 1. Quy trình bán hàng 0 đồng
+      if (q.includes("0 đồng") || q.includes("người mới") || q.includes("quy trình") || q.includes("bắt đầu") || q.includes("làm sao")) {
+        return `📌 <b>Quy trình bán hàng 0 đồng tại ${s.shopName}:</b>\n1️⃣ Đăng ký tài khoản CTV miễn phí ở tab <b>Tài Khoản</b>.\n2️⃣ Vào <b>Kho Hàng</b> chọn sản phẩm muốn bán, bấm <b>Copy bài</b> và <b>Lưu ảnh</b>.\n3️⃣ Đăng lên Facebook, Zalo, TikTok, hội nhóm chợ.\n4️⃣ Khi khách đặt hàng, bạn vào web bấm <b>Lên Đơn COD Ngay</b> và nhập thông tin khách.\n5️⃣ Kho tự đóng gói giao hàng toàn quốc. Đơn giao thành công, hoa hồng tự động cộng vào <b>Ví Tiền</b> của bạn!`;
+      }
+
+      // 2. Copy bài & tải ảnh
+      if (q.includes("copy") || q.includes("bài") || q.includes("ảnh") || q.includes("tải") || q.includes("lưu")) {
+        return `🖼️ <b>Cách lấy bài viết & hình ảnh:</b>\n• Ngay dưới mỗi sản phẩm ở trang chủ đều có sẵn 2 nút <b>Copy bài</b> và <b>Lưu ảnh</b>.\n• Hoặc bạn bấm trực tiếp vào ảnh sản phẩm để xem đầy đủ bộ sưu tập ảnh, tải từng ảnh lẻ hoặc bấm <b>Lưu tất cả ảnh</b> và copy bài quảng cáo đã soạn sẵn nhé!`;
+      }
+
+      // 3. Cách lên đơn COD
+      if (q.includes("lên đơn") || q.includes("cod") || q.includes("chốt") || q.includes("đặt hàng") || q.includes("gửi đơn")) {
+        return `📦 <b>Cách đẩy đơn COD cho kho giao:</b>\n1️⃣ Đăng nhập tài khoản CTV của bạn.\n2️⃣ Bấm nút <b>Lên Đơn COD Ngay</b> tại sản phẩm khách mua.\n3️⃣ Nhập đúng: <i>Size/Màu khách chọn, Họ tên khách, SĐT và Địa chỉ chi tiết</i>.\n4️⃣ Theo dõi trạng thái đơn (Chờ xử lý -> Đang giao -> Giao thành công) tại tab <b>Đơn Hàng</b>.`;
+      }
+
+      // 4. Hoa hồng & rút tiền
+      if (q.includes("rút") || q.includes("hoa hồng") || q.includes("tiền") || q.includes("lương") || q.includes("thanh toán") || q.includes("ví")) {
+        return `💰 <b>Chính sách Hoa hồng & Rút tiền:</b>\n• Mức hoa hồng từng sản phẩm được hiển thị rõ màu xanh ngay trên ảnh sản phẩm (từ 20.000đ – 50.000đ+/đơn).\n• Ngay khi đơn chuyển sang trạng thái <b>Giao thành công</b>, tiền hoa hồng tự động cộng vào <b>Ví Tiền</b>.\n• Khi số dư đạt từ <b>50.000đ</b>, bạn có thể tạo lệnh rút về tài khoản ngân hàng bất cứ lúc nào!`;
+      }
+
+      // 5. Phí ship & hoàn hàng
+      if (q.includes("ship") || q.includes("vận chuyển") || q.includes("hoàn") || q.includes("bom") || q.includes("đổi trả")) {
+        return `🚚 <b>Quy định Phí ship & Hoàn hàng:</b>\n• Hàng được gửi COD toàn quốc, khách nhận hàng được kiểm tra trước khi thanh toán.\n• Nếu khách bom hàng/hoàn hàng, CTV <b>không mất tiền vốn nhập hàng</b> (chỉ không được tính hoa hồng đơn đó). Bạn nhớ tư vấn kỹ size/màu để tỷ lệ giao thành công cao nhất nhé!`;
+      }
+
+      // 6. Hỏi về sản phẩm / giá / danh mục
+      if (q.includes("sản phẩm") || q.includes("hàng") || q.includes("giá") || q.includes("bán chạy") || q.includes("mẫu") || q.includes("danh mục")) {
+        const activeList = state.products.filter(p => p.active);
+        if (activeList.length === 0) return "Hiện kho đang cập nhật thêm mẫu mới, bạn quay lại sau ít phút nhé!";
+        const topItems = activeList.slice(0, 4).map((p, i) => `${i + 1}. <b>${p.name}</b> — Giá bán: ${fmtMoney(p.platformPrice)} (Hoa hồng: <b>+${fmtMoney(p.ctvCommission)}</b>)`).join("\n");
+        return `🔥 <b>Kho hiện có ${activeList.length} sản phẩm sẵn hàng.</b> Một số mẫu bán chạy nhất:\n${topItems}\n\n👉 Vào tab <b>Kho Hàng</b> để xem đầy đủ ảnh và copy bài đăng nhé!`;
+      }
+
+      // 7. Tài khoản / đăng ký / quên mật khẩu
+      if (q.includes("tài khoản") || q.includes("đăng ký") || q.includes("đăng nhập") || q.includes("mật khẩu")) {
+        return `🔑 <b>Tài khoản CTV:</b>\n• Bạn bấm vào tab <b>Tài Khoản</b> ở góc dưới cùng bên phải -> chọn <b>Đăng Ký CTV</b> để tạo tài khoản miễn phí trong 10 giây.\n• Nếu quên mật khẩu, hãy nhắn trực tiếp cho Admin qua Zalo <b>${s.supportZalo}</b> để được cấp lại ngay nhé!`;
+      }
+
+      // 8. Liên hệ Admin / nhóm
+      if (q.includes("admin") || q.includes("liên hệ") || q.includes("zalo") || q.includes("tele") || q.includes("hỗ trợ") || q.includes("nhóm")) {
+        return `📞 <b>Kênh hỗ trợ trực tiếp từ Admin ${s.shopName}:</b>\n• 📱 Zalo CSKH: <b>${s.supportZalo}</b>\n• ✈️ Telegram: ${s.supportTele}\n• 👥 Nhóm cộng đồng CTV: ${s.groupLink}\n• ⏰ Thời gian trực: ${s.supportNote}`;
+      }
+
+      // 9. Tìm kiếm theo tên sản phẩm cụ thể người dùng gõ
+      const matchedProd = state.products.find(p => p.active && p.name.toLowerCase().split(" ").some(w => w.length > 3 && q.includes(w)));
+      if (matchedProd) {
+        return `🛍️ Tôi tìm thấy sản phẩm phù hợp:\n<b>${matchedProd.name}</b>\n• Giá bán lẻ: <b>${fmtMoney(matchedProd.platformPrice)}</b>\n• Hoa hồng CTV: <b>+${fmtMoney(matchedProd.ctvCommission)}</b>\n• Phân loại: ${matchedProd.variants}\n\nBạn tìm tên sản phẩm này trên thanh tìm kiếm ở tab <b>Kho Hàng</b> để lưu ảnh và copy bài đăng nhé!`;
+      }
+
+      // Fallback thông minh
+      return `Tôi đã ghi nhận câu hỏi: <i>"${query}"</i>.\nBạn có thể bấm chọn một trong các chủ đề gợi ý bên trên để xem hướng dẫn chi tiết, hoặc liên hệ trực tiếp Admin qua Zalo <b>${s.supportZalo}</b> để được giải đáp ngay lập tức nhé!`;
+    }
+
+    function askBotQuick(text) {
+      chatHistory.push({ sender: "user", text });
+      chatHistory.push({ sender: "bot", text: getBotReply(text) });
+      renderChatMessages();
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById("chat-input");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      askBotQuick(text);
+    }
+
+    // ==========================================
+    // 4. HELPERS (FORMAT, TOAST, IMAGE COMPRESS)
     // ==========================================
     const fmtMoney = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
 
@@ -352,6 +525,12 @@
       document.getElementById("header-shop-name").textContent = state.settings.shopName || "VIET ANH SHOP";
       document.getElementById("header-shop-slogan").textContent = state.settings.slogan || "Kho Sỉ & Dropship CTV 0 Đồng";
       document.getElementById("marquee-text").textContent = state.settings.marquee;
+      const botAvt = state.settings.botAvatar || DEFAULT_BRAND_IMG;
+      const fabAvt = document.getElementById("bot-fab-avatar");
+      const hdrAvt = document.getElementById("bot-header-avatar");
+      if (fabAvt) fabAvt.src = botAvt;
+      if (hdrAvt) hdrAvt.src = botAvt;
+
       const gBtn = document.getElementById("header-group-btn");
       if (gBtn) gBtn.href = state.settings.groupLink || "#";
       const navLabel = document.getElementById("nav-account-label");
@@ -390,7 +569,7 @@
     }
 
     // ==========================================
-    // 4. HOME / MARKETPLACE VIEW (CTV & GUEST)
+    // 5. HOME / MARKETPLACE VIEW (CTV & GUEST)
     // ==========================================
     function renderHome() {
       const s = state.settings;
@@ -402,7 +581,7 @@
       });
 
       return `
-        <!-- ANNOUNCEMENT BANNER (TEXT + OPTIONAL IMAGE) -->
+        <!-- ANNOUNCEMENT BANNER (WITH COVER IMAGE) -->
         <div class="rounded-2xl overflow-hidden va-gradient text-white p-3.5 shadow-md shadow-orange-500/15 relative">
           <div class="flex items-start justify-between gap-2">
             <div class="space-y-1">
@@ -414,8 +593,8 @@
             </div>
           </div>
           ${s.bannerImage ? `
-            <div class="mt-2.5 rounded-xl overflow-hidden border border-white/25 cursor-pointer" onclick="previewFullImage('${s.bannerImage}')">
-              <img src="${s.bannerImage}" alt="Banner thông báo" class="w-full max-h-44 object-cover" />
+            <div class="mt-2.5 rounded-xl overflow-hidden border border-white/25 cursor-pointer bg-white/10" onclick="previewFullImage('${s.bannerImage}')">
+              <img src="${s.bannerImage}" alt="Ảnh bìa thông báo" class="w-full max-h-48 object-cover" />
             </div>
           ` : ""}
         </div>
@@ -484,7 +663,7 @@
     }
 
     // ==========================================
-    // 5. CTV POST TOOL, IMAGE DOWNLOAD & ORDER
+    // 6. CTV POST TOOL, IMAGE DOWNLOAD & ORDER
     // ==========================================
     function getAutoPostText(p) {
       if (p.postContent && p.postContent.trim()) return p.postContent.trim();
@@ -497,9 +676,14 @@
       copyText(getAutoPostText(p), "Đã copy bài viết bán hàng! Dán đăng ngay nhé.");
     }
 
-    function downloadSingleImage(dataUrl, filename) {
+    function downloadSingleImage(urlOrData, filename) {
+      if (urlOrData.startsWith("http")) {
+        window.open(urlOrData, "_blank");
+        showToast("Đã mở ảnh gốc — Nhấn giữ vào ảnh để lưu về máy!");
+        return;
+      }
       const a = document.createElement("a");
-      a.href = dataUrl;
+      a.href = urlOrData;
       a.download = filename;
       document.body.appendChild(a);
       a.click();
@@ -509,11 +693,11 @@
     function downloadAllImages(pid) {
       const p = state.products.find(x => x.id === pid);
       if (!p || !p.images || p.images.length === 0) return showToast("Sản phẩm chưa có ảnh.");
-      showToast(`Đang tải ${p.images.length} ảnh về máy...`);
+      showToast(`Đang xử lý ${p.images.length} ảnh...`);
       p.images.forEach((img, idx) => {
         setTimeout(() => {
           downloadSingleImage(img, `vietanhshop_${p.id}_${idx + 1}.jpg`);
-        }, idx * 350);
+        }, idx * 400);
       });
     }
 
@@ -526,7 +710,7 @@
           </div>
           <img src="${src}" class="w-full rounded-xl max-h-[65vh] object-contain bg-gray-50" />
           <button onclick="downloadSingleImage('${src}', 'thongbao_vietanhshop.jpg')" class="w-full py-2.5 rounded-xl va-gradient text-white font-bold text-xs">
-            Tải Ảnh Này Về Máy
+            Tải / Mở Ảnh Này
           </button>
         </div>
       `);
@@ -543,7 +727,6 @@
             <button onclick="closeModal()" class="p-1.5 rounded-full bg-gray-100"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
 
-          <!-- IMAGE GALLERY -->
           <div class="flex gap-2 overflow-x-auto no-scrollbar">
             ${p.images.map((img, i) => `
               <div class="relative shrink-0 w-44 h-44 rounded-xl overflow-hidden border border-gray-200">
@@ -570,7 +753,6 @@
             <p class="text-xs text-gray-600 mt-2"><b>Phân loại:</b> ${p.variants || 'Tiêu chuẩn'}</p>
           </div>
 
-          <!-- CTV AUTO POST BOX -->
           <div class="bg-orange-50/70 border border-orange-200 rounded-2xl p-3 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold text-orange-800 flex items-center gap-1">
@@ -667,7 +849,7 @@
     }
 
     // ==========================================
-    // 6. ORDERS & WALLET VIEWS
+    // 7. ORDERS & WALLET VIEWS
     // ==========================================
     const statusMap = {
       pending: { label: "Chờ xử lý", cls: "bg-amber-100 text-amber-700" },
@@ -795,13 +977,14 @@
     }
 
     // ==========================================
-    // 7. CLEAN LOGIN / REGISTER (NO ADMIN HINTS)
+    // 8. CLEAN LOGIN / REGISTER (WITH DEFAULT CTV AVATAR)
     // ==========================================
     function renderAuthPrompt(subtitle) {
+      const defAvt = state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG;
       return `
         <div class="bg-white rounded-3xl p-5 border border-gray-100 card-shadow space-y-4">
           <div class="text-center space-y-1">
-            <div class="w-12 h-12 rounded-2xl va-gradient mx-auto flex items-center justify-center text-white font-extrabold text-lg shadow-md">VA</div>
+            <img src="${defAvt}" alt="VIET ANH SHOP" class="w-16 h-16 rounded-2xl mx-auto object-cover border-2 border-orange-200 shadow-md bg-white" />
             <h2 class="font-extrabold text-base text-gray-900 pt-1">${state.settings.shopName}</h2>
             <p class="text-xs text-gray-500">${subtitle}</p>
           </div>
@@ -811,7 +994,6 @@
             <button id="auth-tab-reg" onclick="toggleAuthMode('register')" class="py-2 rounded-lg text-gray-500">Đăng Ký CTV</button>
           </div>
 
-          <!-- LOGIN FORM (COMPLETELY CLEAN - NO ADMIN CREDENTIALS SHOWN) -->
           <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3">
             <div>
               <label class="text-xs font-bold text-gray-700">Tên đăng nhập hoặc SĐT</label>
@@ -826,8 +1008,14 @@
             </button>
           </form>
 
-          <!-- REGISTER FORM -->
           <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+            <div class="flex items-center gap-3 bg-orange-50/70 p-2.5 rounded-2xl border border-orange-100">
+              <img src="${defAvt}" class="w-11 h-11 rounded-full object-cover border border-orange-200 bg-white shrink-0" />
+              <div class="text-[11px] text-gray-600">
+                <p class="font-bold text-gray-900">Huy hiệu CTV Chính Thức</p>
+                <p>Tự động cấp ảnh đại diện thành viên khi đăng ký thành công.</p>
+              </div>
+            </div>
             <div>
               <label class="text-xs font-bold text-gray-700">Họ và tên CTV *</label>
               <input required id="reg-name" placeholder="VD: Trần Văn Nam" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs" />
@@ -890,7 +1078,8 @@
         role: "ctv",
         balance: 0,
         locked: false,
-        bankInfo: ""
+        bankInfo: "",
+        avatar: state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG
       };
       state.users.push(newUser);
       currentUser = newUser;
@@ -911,19 +1100,18 @@
     }
 
     // ==========================================
-    // 8. ACCOUNT VIEW & FULL-CONTROL ADMIN PANEL
+    // 9. ACCOUNT VIEW & FULL-CONTROL ADMIN PANEL
     // ==========================================
     function renderAccount() {
       if (!currentUser) return renderAuthPrompt("Đăng nhập hoặc đăng ký tài khoản CTV 0 đồng");
       if (currentUser.role === "admin") return renderAdminCenter();
+      const userAvt = currentUser.avatar || state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG;
 
       return `
         <div class="bg-white rounded-2xl p-4 border border-gray-100 card-shadow space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-full va-gradient text-white font-extrabold flex items-center justify-center text-base">
-                ${currentUser.name.charAt(0).toUpperCase()}
-              </div>
+              <img src="${userAvt}" alt="Avatar CTV" class="w-12 h-12 rounded-full object-cover border-2 border-orange-200 bg-white" />
               <div>
                 <h2 class="font-extrabold text-sm text-gray-900">${currentUser.name}</h2>
                 <p class="text-xs text-gray-500">@${currentUser.username} • ${currentUser.phone}</p>
@@ -964,7 +1152,6 @@
       const pendingWdCount = state.withdrawals.filter(w => w.status === "pending").length;
 
       return `
-        <!-- ADMIN HEADER -->
         <div class="bg-gray-900 text-white rounded-2xl p-3.5 flex items-center justify-between">
           <div>
             <span class="text-[10px] uppercase tracking-wider text-orange-400 font-extrabold">Quản Trị Viên Toàn Quyền</span>
@@ -973,7 +1160,6 @@
           <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-white/10 text-white text-xs font-bold hover:bg-white/20">Thoát</button>
         </div>
 
-        <!-- ADMIN SUB-NAVIGATION (ALL 8 TOOLS ORGANIZED CLEANLY) -->
         <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-gray-200 text-[11px] font-bold">
           <button onclick="adminSubTab='dashboard'; render();" class="py-2 rounded-xl ${adminSubTab==='dashboard' ? 'va-gradient text-white' : 'text-gray-600'}">Tổng Quan</button>
           <button onclick="adminSubTab='products'; render();" class="py-2 rounded-xl ${adminSubTab==='products' ? 'va-gradient text-white' : 'text-gray-600'}">Đăng SP</button>
@@ -986,7 +1172,6 @@
         </div>
 
         ${adminSubTab === "dashboard" ? `
-          <!-- 1. TỔNG DOANH THU & 2. SỐ LƯỢNG THÀNH VIÊN -->
           <div class="grid grid-cols-2 gap-2.5">
             <div class="bg-white p-3.5 rounded-2xl border border-gray-100 card-shadow">
               <p class="text-[11px] text-gray-500 font-medium">Tổng Doanh Thu</p>
@@ -1000,11 +1185,8 @@
             </div>
           </div>
 
-          <!-- 4. DUYỆT RÚT TIỀN -->
           <div class="bg-white rounded-2xl p-3.5 border border-gray-100 card-shadow space-y-2.5">
-            <h3 class="font-extrabold text-xs uppercase text-gray-700 flex items-center justify-between">
-              <span>Duyệt Rút Tiền CTV (${pendingWdCount} chờ)</span>
-            </h3>
+            <h3 class="font-extrabold text-xs uppercase text-gray-700">Duyệt Rút Tiền CTV (${pendingWdCount} chờ)</h3>
             ${state.withdrawals.length === 0 ? `<p class="text-xs text-gray-400 text-center py-3">Chưa có lệnh rút tiền nào.</p>` : state.withdrawals.map(w => `
               <div class="p-2.5 rounded-xl bg-gray-50 border border-gray-200/70 space-y-1.5 text-xs">
                 <div class="flex justify-between font-bold">
@@ -1022,14 +1204,16 @@
             `).join("")}
           </div>
 
-          <!-- QUẢN LÝ THÀNH VIÊN CTV -->
           <div class="bg-white rounded-2xl p-3.5 border border-gray-100 card-shadow space-y-2">
             <h3 class="font-extrabold text-xs uppercase text-gray-700">Danh Sách Thành Viên CTV</h3>
             ${state.users.filter(u => u.role === "ctv").map(u => `
               <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0 text-xs">
-                <div>
-                  <p class="font-bold">${u.name} <span class="text-gray-400">(@${u.username})</span></p>
-                  <p class="text-[11px] text-emerald-600 font-bold">Ví: ${fmtMoney(u.balance)} • ${u.phone}</p>
+                <div class="flex items-center gap-2">
+                  <img src="${u.avatar || state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG}" class="w-8 h-8 rounded-full object-cover border border-gray-200" />
+                  <div>
+                    <p class="font-bold">${u.name} <span class="text-gray-400">(@${u.username})</span></p>
+                    <p class="text-[11px] text-emerald-600 font-bold">Ví: ${fmtMoney(u.balance)} • ${u.phone}</p>
+                  </div>
                 </div>
                 <div class="flex gap-1">
                   <button onclick="adminAdjustBalance('${u.id}')" class="px-2 py-1 rounded-lg bg-blue-50 text-blue-600 font-bold text-[10px]">Sửa ví</button>
@@ -1048,9 +1232,10 @@
       `;
     }
 
-    // 3. ĐĂNG & SỬA SẢN PHẨM + CÔNG CỤ TÍNH GIÁ LỢI NHUẬN
+    // ĐĂNG & SỬA SẢN PHẨM (LINK ẢNH HTML + CHỌN FILE TỪ MÁY)
     function renderAdminProducts() {
       const ep = editingProductId ? state.products.find(p => p.id === editingProductId) : null;
+      const previewImgs = tempProductImages.length ? tempProductImages : (ep ? ep.images : []);
       return `
         <form onsubmit="saveAdminProduct(event)" class="bg-white rounded-2xl p-3.5 border border-gray-100 card-shadow space-y-3">
           <div class="flex items-center justify-between">
@@ -1076,7 +1261,6 @@
             </div>
           </div>
 
-          <!-- CÔNG CỤ TÍNH GIÁ SÀN -> GIÁ LỢI NHUẬN -> GIÁ CTV -->
           <div class="bg-orange-50/80 border border-orange-200 rounded-2xl p-3 space-y-2.5">
             <p class="text-xs font-extrabold text-orange-800 flex items-center gap-1">
               <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Công Cụ Tính Giá & Chia Lợi Nhuận
@@ -1110,13 +1294,16 @@
             </div>
           </div>
 
-          <!-- TẢI NHIỀU ẢNH TỪ ĐIỆN THOẠI -->
-          <div>
-            <label class="text-xs font-bold">Hình ảnh sản phẩm (Chọn nhiều ảnh từ máy)</label>
-            <input type="file" accept="image/*" multiple onchange="handleProductImagesUpload(event)" class="w-full mt-1 text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-orange-50 file:text-orange-700 file:font-bold" />
-            <div id="p-img-preview" class="flex gap-2 overflow-x-auto mt-2">
-              ${(tempProductImages.length ? tempProductImages : (ep ? ep.images : [])).map((img, i) => `
-                <div class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border border-gray-200">
+          <div class="bg-gray-50 p-3 rounded-2xl border border-gray-200/80 space-y-2">
+            <label class="text-xs font-bold block text-gray-800">Hình ảnh sản phẩm (Link ảnh HTML hoặc tải từ máy)</label>
+            <div class="flex gap-1.5">
+              <input id="p-img-url-input" type="url" placeholder="Dán link ảnh https://... vào đây" class="flex-1 px-2.5 py-2 rounded-xl border border-gray-200 bg-white text-xs" />
+              <button type="button" onclick="addProductImageUrl()" class="px-3 py-2 rounded-xl bg-gray-900 text-white text-[11px] font-bold shrink-0">+ Thêm Link</button>
+            </div>
+            <input type="file" accept="image/*" multiple onchange="handleProductImagesUpload(event)" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-orange-100 file:text-orange-700 file:font-bold" />
+            <div id="p-img-preview" class="flex gap-2 overflow-x-auto pt-1">
+              ${previewImgs.map((img, i) => `
+                <div class="relative w-16 h-16 shrink-0 rounded-xl overflow-hidden border border-gray-200 bg-white">
                   <img src="${img}" class="w-full h-full object-cover" />
                   <button type="button" onclick="removeTempImg(${i})" class="absolute top-0.5 right-0.5 bg-red-600 text-white rounded-full w-4 h-4 text-[10px] flex items-center justify-center">×</button>
                 </div>
@@ -1139,7 +1326,6 @@
           </button>
         </form>
 
-        <!-- DANH SÁCH SẢN PHẨM HIỆN CÓ -->
         <div class="bg-white rounded-2xl p-3.5 border border-gray-100 card-shadow space-y-2.5">
           <h3 class="font-extrabold text-xs uppercase text-gray-700">Quản Lý Sản Phẩm Đã Đăng (${state.products.length})</h3>
           ${state.products.map(p => `
@@ -1159,6 +1345,20 @@
       `;
     }
 
+    function addProductImageUrl() {
+      const inp = document.getElementById("p-img-url-input");
+      const url = inp.value.trim();
+      if (!url) return showToast("Vui lòng dán link ảnh hợp lệ!");
+      if (!tempProductImages.length && editingProductId) {
+        const ep = state.products.find(p => p.id === editingProductId);
+        if (ep) tempProductImages = [...ep.images];
+      }
+      tempProductImages.push(url);
+      inp.value = "";
+      render();
+      showToast("Đã thêm link ảnh sản phẩm!");
+    }
+
     function recalcProfit() {
       const profit = Number(document.getElementById("p-profit").value || 0);
       const share = Number(document.getElementById("p-share").value || 60);
@@ -1173,6 +1373,10 @@
     async function handleProductImagesUpload(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
+      if (!tempProductImages.length && editingProductId) {
+        const ep = state.products.find(p => p.id === editingProductId);
+        if (ep) tempProductImages = [...ep.images];
+      }
       showToast("Đang nén & tải ảnh...");
       for (const f of files) {
         const compressed = await compressImage(f, 800, 0.72);
@@ -1243,7 +1447,6 @@
       render();
     }
 
-    // 8. CẬP NHẬT TÌNH TRẠNG ĐƠN HÀNG (AUTO CREDIT CTV ON COMPLETED)
     function renderAdminOrders() {
       return `
         <div class="space-y-2.5">
@@ -1283,7 +1486,6 @@
       const oldStatus = ord.status;
       ord.status = newStatus;
 
-      // Tự động cộng hoa hồng cho CTV khi đơn chuyển sang Giao thành công
       if (oldStatus !== "completed" && newStatus === "completed") {
         const ctv = state.users.find(u => u.id === ord.ctvId);
         if (ctv) ctv.balance = Number(ctv.balance || 0) + Number(ord.ctvCommission || 0);
@@ -1297,14 +1499,13 @@
       render();
     }
 
-    // 5. CÀI THÔNG BÁO (CÓ CHỌN ẢNH), 6. BOT TELE / NHÓM, 7. LIÊN HỆ HỖ TRỢ, CLOUD & ĐỔI MK ADMIN
+    // CÀI ĐẶT THÔNG BÁO, ẢNH BÌA, ẢNH CHATBOT, ẢNH CTV MẶC ĐỊNH, BOT TELE & CLOUD
     function renderAdminSettings() {
       const s = state.settings;
       return `
         <form onsubmit="saveAdminSettings(event)" class="space-y-3">
-          <!-- CÀI ĐẶT THÔNG BÁO + ẢNH BANNER -->
           <div class="bg-white rounded-2xl p-3.5 border border-gray-100 card-shadow space-y-2.5">
-            <h3 class="font-extrabold text-xs uppercase text-orange-600">5. Cài Đặt Thông Báo & Ảnh Banner</h3>
+            <h3 class="font-extrabold text-xs uppercase text-orange-600">5. Cài Đặt Thông Báo & Ảnh Bìa Trang Chủ</h3>
             <div>
               <label class="text-xs font-bold">Tên thương hiệu Shop</label>
               <input id="set-shopname" value="${s.shopName}" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-xs" />
@@ -1321,11 +1522,12 @@
               <label class="text-xs font-bold">Nội dung Banner Thông Báo</label>
               <textarea id="set-bdesc" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-xs">${s.bannerDesc}</textarea>
             </div>
-            <div>
-              <label class="text-xs font-bold">Ảnh Banner Thông Báo (Chọn từ điện thoại)</label>
-              <input type="file" accept="image/*" onchange="handleBannerImageUpload(event)" class="w-full mt-1 text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-orange-50 file:text-orange-700 file:font-bold" />
+            <div class="bg-gray-50 p-2.5 rounded-xl border border-gray-200 space-y-2">
+              <label class="text-xs font-bold block">Ảnh Bìa Banner Thông Báo (Link ảnh HTML hoặc chọn từ máy)</label>
+              <input id="set-bimg-url" value="${s.bannerImage || ''}" oninput="state.settings.bannerImage=this.value.trim();" placeholder="Dán link ảnh https://... vào đây" class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs" />
+              <input type="file" accept="image/*" onchange="handleBannerImageUpload(event)" class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-orange-100 file:text-orange-700 file:font-bold" />
               ${s.bannerImage ? `
-                <div class="mt-2 relative rounded-xl overflow-hidden border border-gray-200">
+                <div class="relative rounded-xl overflow-hidden border border-gray-200">
                   <img src="${s.bannerImage}" class="w-full max-h-36 object-cover" />
                   <button type="button" onclick="state.settings.bannerImage=''; render();" class="absolute top-2 right-2 bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded-lg">Xóa ảnh</button>
                 </div>
@@ -1333,9 +1535,20 @@
             </div>
           </div>
 
-          <!-- 6. CÀI ĐẶT BOT TELE / NHÓM TRAO ĐỔI -->
           <div class="bg-white rounded-2xl p-3.5 border border-gray-100 card-shadow space-y-2.5">
-            <h3 class="font-extrabold text-xs uppercase text-blue-600">6. Bot Telegram & Nhóm Trao Đổi</h3>
+            <h3 class="font-extrabold text-xs uppercase text-blue-600">6. Chatbot, Ảnh Đại Diện CTV & Bot Telegram</h3>
+            <div>
+              <label class="text-xs font-bold">Link Ảnh Đại Diện Chatbot</label>
+              <input id="set-bot-avatar" value="${s.botAvatar || DEFAULT_BRAND_IMG}" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-xs" />
+            </div>
+            <div>
+              <label class="text-xs font-bold">Link Ảnh Mặc Định Khi CTV Đăng Ký</label>
+              <input id="set-ctv-avatar" value="${s.defaultCtvAvatar || DEFAULT_BRAND_IMG}" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-xs" />
+            </div>
+            <div>
+              <label class="text-xs font-bold">Lời chào mặc định của Chatbot trên Web</label>
+              <textarea id="set-bot-welcome" rows="2" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-xs">${s.botWelcome || ''}</textarea>
+            </div>
             <div>
               <label class="text-xs font-bold">Link Nhóm Trao Đổi CTV (Telegram / Zalo)</label>
               <input id="set-group" value="${s.groupLink}" placeholder="https://t.me/..." class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-xs" />
@@ -1350,7 +1563,6 @@
             </div>
           </div>
 
-          <!-- 7. CÀI ĐẶT LIÊN HỆ HỖ TRỢ -->
           <div class="bg-white rounded-2xl p-3.5 border border-gray-100 card-shadow space-y-2.5">
             <h3 class="font-extrabold text-xs uppercase text-emerald-600">7. Cài Đặt Liên Hệ Hỗ Trợ CSKH</h3>
             <div class="grid grid-cols-2 gap-2">
@@ -1369,7 +1581,6 @@
             </div>
           </div>
 
-          <!-- ĐỒNG BỘ CLOUD SUPABASE & ĐỔI MẬT KHẨU ADMIN -->
           <div class="bg-white rounded-2xl p-3.5 border border-gray-100 card-shadow space-y-2.5">
             <h3 class="font-extrabold text-xs uppercase text-gray-800">Đồng Bộ Cloud Supabase & Bảo Mật</h3>
             <div>
@@ -1377,7 +1588,7 @@
               <input id="set-sb-url" value="${s.sbUrl}" class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-xs" />
             </div>
             <div>
-              <label class="text-xs font-bold">Supabase Anon Key (Dán key để bật đồng bộ Cloud)</label>
+              <label class="text-xs font-bold">Supabase Anon Key</label>
               <input id="set-sb-key" value="${s.sbKey}" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full mt-1 px-3 py-2 rounded-xl border border-gray-200 text-xs" />
             </div>
             <div>
@@ -1408,6 +1619,11 @@
       s.marquee = document.getElementById("set-marquee").value.trim();
       s.bannerTitle = document.getElementById("set-btitle").value.trim();
       s.bannerDesc = document.getElementById("set-bdesc").value.trim();
+      const bUrl = document.getElementById("set-bimg-url").value.trim();
+      if (bUrl) s.bannerImage = bUrl;
+      s.botAvatar = document.getElementById("set-bot-avatar").value.trim() || DEFAULT_BRAND_IMG;
+      s.defaultCtvAvatar = document.getElementById("set-ctv-avatar").value.trim() || DEFAULT_BRAND_IMG;
+      s.botWelcome = document.getElementById("set-bot-welcome").value.trim();
       s.groupLink = document.getElementById("set-group").value.trim();
       s.tgBotToken = document.getElementById("set-tg-token").value.trim();
       s.tgChatId = document.getElementById("set-tg-chat").value.trim();
@@ -1499,7 +1715,7 @@
     }
 
     // ==========================================
-    // 9. MAIN RENDER LOOP
+    // 10. MAIN RENDER LOOP
     // ==========================================
     function render() {
       const container = document.getElementById("app-content");

@@ -61,13 +61,13 @@
     </div>
   </header>
 
-  <!-- TOP HEADER FOR ADMIN (3-BAR MENU AT TOP RIGHT) -->
+  <!-- TOP HEADER FOR ADMIN & CSKH (3-BAR MENU AT TOP RIGHT) -->
   <header id="admin-header" class="sticky top-0 z-40 hidden bg-slate-900 text-white border-b border-slate-800 px-3.5 py-3">
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <img id="admin-logo-img" src="https://i.ibb.co/yc5PbqgN/1796118799117.png" alt="Admin" class="w-10 h-10 rounded-xl object-cover bg-white shrink-0" />
         <div>
-          <span class="text-[11px] uppercase tracking-wider text-indigo-300 font-extrabold block leading-none">Hệ Thống Quản Trị</span>
+          <span id="admin-role-badge" class="text-[11px] uppercase tracking-wider text-indigo-300 font-extrabold block leading-none">Hệ Thống Quản Trị</span>
           <h1 id="admin-header-title" class="font-extrabold text-[15px] mt-1 leading-none">VIET ANH SHOP</h1>
         </div>
       </div>
@@ -82,59 +82,12 @@
     </div>
   </header>
 
-  <!-- ADMIN 3-LINE SLIDE MENU DRAWER -->
+  <!-- ADMIN / CSKH 3-LINE SLIDE MENU DRAWER -->
   <div id="admin-drawer-backdrop" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex justify-end" onclick="if(event.target.id==='admin-drawer-backdrop') toggleAdminDrawer()">
     <div id="admin-drawer-panel" class="w-72 max-w-[82vw] bg-white h-full shadow-2xl p-4 flex flex-col justify-between overflow-y-auto">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-          <div>
-            <p class="text-[11px] font-bold text-indigo-600 uppercase">Menu Quản Trị</p>
-            <h3 class="font-extrabold text-sm text-slate-900">Điều Hướng & Cài Đặt</h3>
-          </div>
-          <button onclick="toggleAdminDrawer()" class="p-1.5 rounded-full bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
-
-        <div class="space-y-1">
-          <p class="text-[11px] font-bold text-slate-400 uppercase px-2">Nghiệp Vụ Chính</p>
-          <button onclick="selectAdminSection('dashboard')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Tổng Quan Doanh Thu & CTV
-          </button>
-          <button onclick="selectAdminSection('products')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            <i data-lucide="plus-square" class="w-4 h-4"></i> Đăng & Quản Lý Sản Phẩm
-          </button>
-          <button onclick="selectAdminSection('orders')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            <i data-lucide="clipboard-list" class="w-4 h-4"></i> Cập Nhật Tình Trạng Đơn Hàng
-          </button>
-          <button onclick="selectAdminSection('withdrawals')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            <i data-lucide="banknote" class="w-4 h-4"></i> Duyệt Rút Tiền CTV
-          </button>
-        </div>
-
-        <div class="space-y-1 pt-2 border-t border-slate-100">
-          <p class="text-[11px] font-bold text-slate-400 uppercase px-2">Cài Đặt Tách Riêng</p>
-          <button onclick="selectAdminSection('set_notice')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            <i data-lucide="image" class="w-4 h-4"></i> Cài Đặt Thông Báo & Ảnh Bìa
-          </button>
-          <button onclick="selectAdminSection('set_tele')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            <i data-lucide="send" class="w-4 h-4"></i> Cài Đặt Bot Tele & Nhóm
-          </button>
-          <button onclick="selectAdminSection('set_support')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            <i data-lucide="phone-call" class="w-4 h-4"></i> Cài Đặt Liên Hệ Hỗ Trợ
-          </button>
-          <button onclick="selectAdminSection('set_ref')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            <i data-lucide="user-plus" class="w-4 h-4"></i> Cài Đặt Tuyển Ref
-          </button>
-          <button onclick="selectAdminSection('set_bot')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            <i data-lucide="bot" class="w-4 h-4"></i> Cài Đặt Chatbot & Ảnh CTV
-          </button>
-          <button onclick="selectAdminSection('set_cloud')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
-            <i data-lucide="cloud" class="w-4 h-4"></i> Đồng Bộ Cloud & Đổi Mật Khẩu
-          </button>
-        </div>
-      </div>
-
+      <div id="admin-drawer-content" class="space-y-4"></div>
       <button onclick="toggleAdminDrawer(); logout();" class="w-full mt-4 py-2.5 rounded-xl bg-red-50 text-red-600 font-bold text-xs flex items-center justify-center gap-1.5">
-        <i data-lucide="log-out" class="w-4 h-4"></i> Đăng Xuất Quản Trị
+        <i data-lucide="log-out" class="w-4 h-4"></i> Đăng Xuất Hệ Thống
       </button>
     </div>
   </div>
@@ -148,7 +101,7 @@
     <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white"></span>
   </button>
 
-  <!-- COMPACT CHATBOT DRAWER (NO SCREEN OVERFLOW) -->
+  <!-- COMPACT CHATBOT DRAWER -->
   <div id="chatbot-box" class="fixed bottom-36 right-3 left-3 max-w-md mx-auto z-50 hidden bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col" style="height: 62vh; max-height: 460px;">
     <div class="brand-gradient text-white px-4 py-2.5 flex items-center justify-between shrink-0">
       <div class="flex items-center gap-2.5">
@@ -164,10 +117,8 @@
       <button onclick="toggleChatbot()" class="p-1.5 rounded-full bg-white/15 hover:bg-white/25 transition"><i data-lucide="x" class="w-4 h-4"></i></button>
     </div>
 
-    <!-- SCROLLABLE MESSAGE AREA -->
     <div id="chat-messages" class="p-3 space-y-2.5 overflow-y-auto flex-1 bg-slate-50/90 text-xs"></div>
 
-    <!-- COMPACT HORIZONTAL SUGGESTION STRIP (NEVER OVERFLOWS SCREEN) -->
     <div class="px-2.5 py-2 bg-slate-50 border-t border-slate-200/70 shrink-0">
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <button type="button" onclick="askBotQuick('Quy trình bán hàng 0 đồng cho người mới?')" class="px-2.5 py-1.5 rounded-full bg-white border border-indigo-200 text-indigo-700 font-semibold text-[11px] whitespace-nowrap shrink-0">Bán hàng 0đ</button>
@@ -228,13 +179,21 @@
     const DEFAULT_SUPABASE_URL = "https://bwepqpeyhfxynzwgfmvy.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_OBzO0_uh7KINBaDF_uy3fw_gMIfvwyt";
     const DEFAULT_BRAND_IMG = "https://i.ibb.co/yc5PbqgN/1796118799117.png";
-    const STORAGE_KEY = "vietanh_shop_v11_state";
-    const SESSION_UID_KEY = "vietanh_session_uid_v11";
+    const STORAGE_KEY = "vietanh_shop_v12_state";
+    const SESSION_UID_KEY = "vietanh_session_uid_v12";
 
     const VN_BANKS = [
       "MB Bank", "Vietcombank", "Techcombank", "BIDV", "VietinBank",
       "ACB", "VPBank", "TPBank", "Sacombank", "VIB", "HDBank", "Vikki Bank", "Ngân hàng khác"
     ];
+
+    const DEFAULT_CSKH_PERMS = {
+      manageOrders: true,
+      manageProducts: false,
+      manageWithdrawals: false,
+      manageNotice: false,
+      viewMembers: true
+    };
 
     function generateUniqueRefCode(existingUsers = []) {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -247,7 +206,6 @@
       return code;
     }
 
-    // Only capture referral code if URL explicitly has ?ref=CODE
     const urlParams = new URLSearchParams(window.location.search);
     const incomingRefParam = (urlParams.get("ref") || "").trim().toUpperCase();
     if (incomingRefParam) {
@@ -294,8 +252,8 @@
         categories: ["Tất cả", "Thời trang", "Phụ kiện", "Đồ Decor", "Mỹ phẩm", "Ăn vặt"]
       },
       users: [
-        { id: "u_admin", username: "admin", password: "123456", name: "Admin Việt Anh", phone: "0339498650", role: "admin", refCode: "VAADMIN", balance: 0, locked: false, bankName: "", bankAccount: "", bankHolder: "", refBy: "", refEarnings: 0, avatar: DEFAULT_BRAND_IMG },
-        { id: "u_ctv1", username: "ctv01", password: "123456", name: "Nguyễn Minh Anh", phone: "0988111222", role: "ctv", refCode: "VA1024A", balance: 125000, locked: false, bankName: "MB Bank", bankAccount: "0988111222", bankHolder: "NGUYEN MINH ANH", refBy: "", refEarnings: 0, avatar: DEFAULT_BRAND_IMG }
+        { id: "u_admin", username: "admin", password: "123456", name: "Admin Việt Anh", phone: "0339498650", role: "admin", cskhPerms: null, refCode: "VAADMIN", balance: 0, locked: false, bankName: "", bankAccount: "", bankHolder: "", refBy: "", refEarnings: 0, avatar: DEFAULT_BRAND_IMG },
+        { id: "u_ctv1", username: "ctv01", password: "123456", name: "Nguyễn Minh Anh", phone: "0988111222", role: "ctv", cskhPerms: null, refCode: "VA1024A", balance: 125000, locked: false, bankName: "MB Bank", bankAccount: "0988111222", bankHolder: "NGUYEN MINH ANH", refBy: "", refEarnings: 0, avatar: DEFAULT_BRAND_IMG }
       ],
       products: [
         {
@@ -356,6 +314,10 @@
     let chatHistory = [];
     let popupIndex = 0;
 
+    // Member management filters for Admin/CSKH
+    let memberSearchQuery = "";
+    let memberRoleFilter = "all";
+
     let orderDraft = {
       productId: null,
       size: "",
@@ -363,7 +325,6 @@
       qty: 1
     };
 
-    // Ensure every user has a unique refCode
     function ensureUserRefCodes() {
       let changed = false;
       state.users.forEach(u => {
@@ -378,6 +339,20 @@
     function getCurrentUser() {
       if (!sessionUserId) return null;
       return state.users.find(u => u.id === sessionUserId) || null;
+    }
+
+    function isStaffUser(user) {
+      return user && (user.role === "admin" || user.role === "cskh");
+    }
+
+    function hasStaffPerm(user, permKey) {
+      if (!user) return false;
+      if (user.role === "admin") return true;
+      if (user.role === "cskh") {
+        const perms = user.cskhPerms || DEFAULT_CSKH_PERMS;
+        return !!perms[permKey];
+      }
+      return false;
     }
 
     function setCurrentUserSession(userObj) {
@@ -587,7 +562,7 @@
     }
 
     // ==========================================
-    // 5. COMPACT CHATBOT (NEVER OVERFLOWS SCREEN)
+    // 5. COMPACT CHATBOT
     // ==========================================
     function toggleChatbot() {
       const box = document.getElementById("chatbot-box");
@@ -721,7 +696,7 @@
     }
 
     // ==========================================
-    // 6. HELPERS
+    // 6. HELPERS & ROLE-AWARE NAVIGATION
     // ==========================================
     const fmtMoney = (n) => Number(n || 0).toLocaleString("vi-VN") + "đ";
 
@@ -772,22 +747,38 @@
       });
     }
 
+    function getDefaultStaffSection(user) {
+      if (!user) return "dashboard";
+      if (user.role === "admin") return "dashboard";
+      if (hasStaffPerm(user, "viewMembers")) return "dashboard";
+      if (hasStaffPerm(user, "manageOrders")) return "orders";
+      if (hasStaffPerm(user, "manageProducts")) return "products";
+      if (hasStaffPerm(user, "manageWithdrawals")) return "withdrawals";
+      if (hasStaffPerm(user, "manageNotice")) return "set_notice";
+      return "orders";
+    }
+
     function applyHeaderBranding() {
       const s = state.settings;
       const curUser = getCurrentUser();
       const logoImg = s.logoImage || DEFAULT_BRAND_IMG;
-      const isAdmin = curUser && curUser.role === "admin";
+      const isStaff = isStaffUser(curUser);
 
-      document.getElementById("user-header").classList.toggle("hidden", !!isAdmin);
-      document.getElementById("admin-header").classList.toggle("hidden", !isAdmin);
-      document.getElementById("bottom-nav").classList.toggle("hidden", !!isAdmin);
-      document.getElementById("bot-fab-btn").classList.toggle("hidden", !!isAdmin);
-      if (isAdmin) document.getElementById("chatbot-box").classList.add("hidden");
+      document.getElementById("user-header").classList.toggle("hidden", !!isStaff);
+      document.getElementById("admin-header").classList.toggle("hidden", !isStaff);
+      document.getElementById("bottom-nav").classList.toggle("hidden", !!isStaff);
+      document.getElementById("bot-fab-btn").classList.toggle("hidden", !!isStaff);
+      if (isStaff) document.getElementById("chatbot-box").classList.add("hidden");
 
       document.getElementById("header-shop-name").textContent = s.shopName || "VIET ANH SHOP";
       document.getElementById("header-shop-slogan").textContent = s.slogan || "Kho Sỉ & Dropship CTV 0 Đồng";
       document.getElementById("marquee-text").textContent = s.marquee;
       document.getElementById("admin-header-title").textContent = s.shopName || "VIET ANH SHOP";
+
+      const roleBadge = document.getElementById("admin-role-badge");
+      if (roleBadge && curUser) {
+        roleBadge.textContent = curUser.role === "admin" ? "Quản Trị Viên Toàn Quyền" : `Nhân Viên CSKH • ${curUser.name}`;
+      }
 
       const hdrLogo = document.getElementById("header-logo-img");
       const admLogo = document.getElementById("admin-logo-img");
@@ -1223,13 +1214,13 @@
     function renderOrders() {
       const curUser = getCurrentUser();
       if (!curUser) return renderAuthPrompt("Xem danh sách & trạng thái đơn hàng của bạn");
-      const list = curUser.role === "admin"
+      const list = isStaffUser(curUser)
         ? state.orders
         : state.orders.filter(o => o.ctvId === curUser.id);
 
       return `
         <div class="flex items-center justify-between">
-          <h2 class="font-extrabold text-[15px]">${curUser.role === 'admin' ? 'Tất Cả Đơn Hàng Hệ Thống' : 'Đơn Hàng Của Tôi'} (${list.length})</h2>
+          <h2 class="font-extrabold text-[15px]">${isStaffUser(curUser) ? 'Tất Cả Đơn Hàng Hệ Thống' : 'Đơn Hàng Của Tôi'} (${list.length})</h2>
         </div>
         ${list.length === 0 ? `
           <div class="bg-white rounded-2xl p-8 text-center text-xs text-slate-500">Chưa có đơn hàng nào.</div>
@@ -1248,7 +1239,7 @@
                   <div class="bg-slate-50 p-2.5 rounded-xl text-xs text-slate-600 space-y-0.5">
                     <p><b>Khách nhận:</b> ${o.customerName} — ${o.customerPhone}</p>
                     <p><b>Địa chỉ:</b> ${o.customerAddress}</p>
-                    ${curUser.role === 'admin' ? `<p><b>CTV chốt:</b> ${o.ctvName}</p>` : ''}
+                    ${isStaffUser(curUser) ? `<p><b>CTV chốt:</b> ${o.ctvName}</p>` : ''}
                   </div>
                   <div class="flex items-center justify-between pt-1 text-xs">
                     <span>Thu COD: <b class="text-slate-900">${fmtMoney(o.codAmount)}</b></span>
@@ -1529,7 +1520,7 @@
     }
 
     // ==========================================
-    // 10. CLEAN LOGIN / REGISTER (STRICT SESSION & REF ISOLATION)
+    // 10. CLEAN LOGIN / REGISTER
     // ==========================================
     function renderAuthPrompt(subtitle) {
       const defAvt = state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG;
@@ -1618,7 +1609,7 @@
       if (!found) return showToast("Sai tên đăng nhập hoặc mật khẩu!");
       if (found.locked) return showToast("Tài khoản của bạn đang tạm khóa. Liên hệ Admin!");
       setCurrentUserSession(found);
-      if (found.role === "admin") adminSection = "dashboard";
+      if (isStaffUser(found)) adminSection = getDefaultStaffSection(found);
       applyHeaderBranding();
       showToast(`Xin chào ${found.name}!`);
       render();
@@ -1637,9 +1628,8 @@
         return showToast("Tên đăng nhập đã tồn tại!");
       }
 
-      // Only match referrer if user actually has a valid non-empty ref code
       const referrer = refInput
-        ? state.users.find(x => x.role === "ctv" && ((x.refCode || "").toUpperCase() === refInput || x.username.toUpperCase() === refInput))
+        ? state.users.find(x => x.role !== "admin" && ((x.refCode || "").toUpperCase() === refInput || x.username.toUpperCase() === refInput))
         : null;
 
       const refBonus = Number(state.settings.refBonusAmount || 10000);
@@ -1656,6 +1646,7 @@
         name,
         phone,
         role: "ctv",
+        cskhPerms: null,
         refCode: myNewRefCode,
         balance: 0,
         locked: false,
@@ -1691,9 +1682,77 @@
     }
 
     // ==========================================
-    // 11. ACCOUNT VIEW (COMPACT AVATAR) & ADMIN PANEL
+    // 11. ACCOUNT VIEW, MEMBER MANAGEMENT & CSKH ROLE UPGRADE
     // ==========================================
+    function renderAdminDrawerContent() {
+      const curUser = getCurrentUser();
+      const box = document.getElementById("admin-drawer-content");
+      if (!curUser || !box) return;
+      const isAdmin = curUser.role === "admin";
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div>
+            <p class="text-[11px] font-bold text-indigo-600 uppercase">${isAdmin ? 'Menu Quản Trị Admin' : 'Menu Nhân Viên CSKH'}</p>
+            <h3 class="font-extrabold text-sm text-slate-900">${curUser.name}</h3>
+          </div>
+          <button onclick="toggleAdminDrawer()" class="p-1.5 rounded-full bg-slate-100 text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <div class="space-y-1">
+          <p class="text-[11px] font-bold text-slate-400 uppercase px-2">Nghiệp Vụ & Thành Viên</p>
+          ${(isAdmin || hasStaffPerm(curUser, "viewMembers")) ? `
+            <button onclick="selectAdminSection('dashboard')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
+              <i data-lucide="users" class="w-4 h-4"></i> Quản Lý Thành Viên & CSKH
+            </button>
+          ` : ''}
+          ${(isAdmin || hasStaffPerm(curUser, "manageProducts")) ? `
+            <button onclick="selectAdminSection('products')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
+              <i data-lucide="plus-square" class="w-4 h-4"></i> Đăng & Quản Lý Sản Phẩm
+            </button>
+          ` : ''}
+          ${(isAdmin || hasStaffPerm(curUser, "manageOrders")) ? `
+            <button onclick="selectAdminSection('orders')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
+              <i data-lucide="clipboard-list" class="w-4 h-4"></i> Cập Nhật Tình Trạng Đơn Hàng
+            </button>
+          ` : ''}
+          ${(isAdmin || hasStaffPerm(curUser, "manageWithdrawals")) ? `
+            <button onclick="selectAdminSection('withdrawals')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
+              <i data-lucide="banknote" class="w-4 h-4"></i> Duyệt Rút Tiền CTV
+            </button>
+          ` : ''}
+        </div>
+
+        <div class="space-y-1 pt-2 border-t border-slate-100">
+          <p class="text-[11px] font-bold text-slate-400 uppercase px-2">Cài Đặt Hệ Thống</p>
+          ${(isAdmin || hasStaffPerm(curUser, "manageNotice")) ? `
+            <button onclick="selectAdminSection('set_notice')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
+              <i data-lucide="image" class="w-4 h-4"></i> Cài Đặt Thông Báo & Ảnh Bìa
+            </button>
+          ` : ''}
+          ${isAdmin ? `
+            <button onclick="selectAdminSection('set_tele')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
+              <i data-lucide="send" class="w-4 h-4"></i> Cài Đặt Bot Tele & Nhóm
+            </button>
+            <button onclick="selectAdminSection('set_support')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
+              <i data-lucide="phone-call" class="w-4 h-4"></i> Cài Đặt Liên Hệ Hỗ Trợ
+            </button>
+            <button onclick="selectAdminSection('set_ref')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> Cài Đặt Tuyển Ref
+            </button>
+            <button onclick="selectAdminSection('set_bot')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
+              <i data-lucide="bot" class="w-4 h-4"></i> Cài Đặt Chatbot & Ảnh CTV
+            </button>
+            <button onclick="selectAdminSection('set_cloud')" class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 hover:bg-indigo-50 hover:text-indigo-700 transition">
+              <i data-lucide="cloud" class="w-4 h-4"></i> Đồng Bộ Cloud & Đổi Mật Khẩu
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
     function toggleAdminDrawer() {
+      renderAdminDrawerContent();
       const backdrop = document.getElementById("admin-drawer-backdrop");
       backdrop.classList.toggle("hidden");
       lucide.createIcons();
@@ -1709,7 +1768,7 @@
     function renderAccount() {
       const curUser = getCurrentUser();
       if (!curUser) return renderAuthPrompt("Đăng nhập hoặc đăng ký tài khoản CTV 0 đồng");
-      if (curUser.role === "admin") return renderAdminWorkspace();
+      if (isStaffUser(curUser)) return renderAdminWorkspace();
 
       const userAvt = curUser.avatar || state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG;
       const myCode = curUser.refCode || generateUniqueRefCode(state.users);
@@ -1767,47 +1826,107 @@
     }
 
     function renderAdminWorkspace() {
+      const curUser = getCurrentUser();
+      const isAdmin = curUser && curUser.role === "admin";
       const completedOrders = state.orders.filter(o => o.status === "completed");
       const totalRevenue = completedOrders.reduce((sum, o) => sum + Number(o.codAmount || 0), 0);
       const totalAdminProfit = completedOrders.reduce((sum, o) => sum + Number(o.adminProfit || 0), 0);
-      const totalMembers = state.users.filter(u => u.role === "ctv").length;
+      const nonAdminUsers = state.users.filter(u => u.role !== "admin");
+      const cskhCount = nonAdminUsers.filter(u => u.role === "cskh").length;
       const pendingWdCount = state.withdrawals.filter(w => w.status === "pending").length;
 
       if (adminSection === "dashboard") {
+        const filteredMembers = nonAdminUsers.filter(u => {
+          const matchRole =
+            memberRoleFilter === "all" ||
+            (memberRoleFilter === "cskh" && u.role === "cskh") ||
+            (memberRoleFilter === "ctv" && u.role === "ctv") ||
+            (memberRoleFilter === "locked" && !!u.locked);
+          const q = memberSearchQuery.toLowerCase().trim();
+          const matchSearch = !q ||
+            (u.name || "").toLowerCase().includes(q) ||
+            (u.username || "").toLowerCase().includes(q) ||
+            (u.phone || "").includes(q) ||
+            (u.refCode || "").toLowerCase().includes(q);
+          return matchRole && matchSearch;
+        });
+
         return `
           <div class="grid grid-cols-2 gap-2.5">
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200/70 card-shadow">
               <p class="text-xs text-slate-500 font-medium">Tổng Doanh Thu</p>
               <p class="font-extrabold text-base text-slate-900 mt-0.5">${fmtMoney(totalRevenue)}</p>
-              <p class="text-xs text-emerald-600 font-bold mt-1">Lãi Admin: ${fmtMoney(totalAdminProfit)}</p>
+              ${isAdmin ? `<p class="text-xs text-emerald-600 font-bold mt-1">Lãi Admin: ${fmtMoney(totalAdminProfit)}</p>` : `<p class="text-xs text-indigo-600 font-bold mt-1">${completedOrders.length} đơn hoàn thành</p>`}
             </div>
             <div class="bg-white p-3.5 rounded-2xl border border-slate-200/70 card-shadow">
-              <p class="text-xs text-slate-500 font-medium">Thành Viên CTV</p>
-              <p class="font-extrabold text-base text-indigo-600 mt-0.5">${totalMembers} CTV</p>
-              <p class="text-xs text-slate-500 mt-1">${state.products.length} sản phẩm</p>
+              <p class="text-xs text-slate-500 font-medium">Nhân Sự & CTV</p>
+              <p class="font-extrabold text-base text-indigo-600 mt-0.5">${nonAdminUsers.length} TV (${cskhCount} CSKH)</p>
+              <p class="text-xs text-slate-500 mt-1">${state.products.length} sản phẩm trên sàn</p>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/70 card-shadow space-y-2.5">
-            <h3 class="font-extrabold text-xs uppercase text-slate-700">Danh Sách Thành Viên CTV & Ref (${totalMembers})</h3>
-            ${state.users.filter(u => u.role === "ctv").map(u => `
-              <div class="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-0 text-xs">
-                <div class="flex items-center gap-2.5">
-                  <img src="${u.avatar || state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG}" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
-                  <div>
-                    <p class="font-bold text-slate-900">${u.name} <span class="text-slate-400">(@${u.username})</span></p>
-                    <p class="text-xs text-emerald-600 font-bold">Ví: ${fmtMoney(u.balance)} • ${u.phone}</p>
-                    <p class="text-[11px] text-indigo-600">Mã Ref: <b>${u.refCode || 'N/A'}</b> ${u.refBy ? `• Tuyển bởi: <b>${u.refBy}</b>` : '• Đăng ký tự do'}</p>
-                  </div>
-                </div>
-                <div class="flex gap-1 shrink-0">
-                  <button onclick="adminAdjustBalance('${u.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-600 font-bold text-xs">Sửa ví</button>
-                  <button onclick="adminToggleLock('${u.id}')" class="px-2.5 py-1.5 rounded-lg ${u.locked ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'} font-bold text-xs">
-                    ${u.locked ? 'Mở' : 'Khóa'}
-                  </button>
-                </div>
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/70 card-shadow space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-xs uppercase text-slate-700">Quản Lý Thành Viên & Nâng Cấp CSKH</h3>
+            </div>
+
+            <!-- SEARCH & ROLE FILTER -->
+            <div class="space-y-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" value="${memberSearchQuery}" oninput="memberSearchQuery=this.value; render();" placeholder="Tìm tên, SĐT, username hoặc mã Ref..." class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:border-indigo-500" />
               </div>
-            `).join("")}
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-bold">
+                <button onclick="memberRoleFilter='all'; render();" class="px-2.5 py-1 rounded-lg ${memberRoleFilter==='all' ? 'brand-gradient text-white' : 'bg-slate-100 text-slate-600'}">Tất cả (${nonAdminUsers.length})</button>
+                <button onclick="memberRoleFilter='cskh'; render();" class="px-2.5 py-1 rounded-lg ${memberRoleFilter==='cskh' ? 'brand-gradient text-white' : 'bg-slate-100 text-slate-600'}">CSKH (${cskhCount})</button>
+                <button onclick="memberRoleFilter='ctv'; render();" class="px-2.5 py-1 rounded-lg ${memberRoleFilter==='ctv' ? 'brand-gradient text-white' : 'bg-slate-100 text-slate-600'}">CTV (${nonAdminUsers.length - cskhCount})</button>
+                <button onclick="memberRoleFilter='locked'; render();" class="px-2.5 py-1 rounded-lg ${memberRoleFilter==='locked' ? 'brand-gradient text-white' : 'bg-slate-100 text-slate-600'}">Đã khóa</button>
+              </div>
+            </div>
+
+            ${filteredMembers.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">Không tìm thấy thành viên phù hợp.</p>` : filteredMembers.map(u => {
+              const f1Count = state.users.filter(x => x.id !== u.id && x.refBy && (x.refBy.toUpperCase() === (u.refCode || '').toUpperCase() || x.refBy.toLowerCase() === u.username.toLowerCase())).length;
+              return `
+                <div class="p-3 rounded-2xl border ${u.role === 'cskh' ? 'border-indigo-200 bg-indigo-50/35' : 'border-slate-200/80 bg-slate-50/60'} space-y-2 text-xs">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <img src="${u.avatar || state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG}" class="w-10 h-10 rounded-full object-cover border border-slate-200 bg-white shrink-0" />
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                          <p class="font-extrabold text-slate-900 truncate">${u.name}</p>
+                          ${u.role === 'cskh'
+                            ? `<span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold">CSKH</span>`
+                            : `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">CTV</span>`
+                          }
+                          ${u.locked ? `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-600 text-[10px] font-bold">Đang khóa</span>` : ''}
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">@${u.username} • ${u.phone}</p>
+                        <p class="text-[11px] text-emerald-600 font-bold mt-0.5">Ví: ${fmtMoney(u.balance)} • Mã Ref: <span class="text-indigo-600">${u.refCode || 'N/A'}</span> • F1: ${f1Count}</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- MEMBER ACTION BUTTONS -->
+                  ${isAdmin ? `
+                    <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-slate-200/70">
+                      <button onclick="openCskhRoleModal('${u.id}')" class="py-1.5 px-2 rounded-lg ${u.role === 'cskh' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'} font-bold text-[11px] flex items-center justify-center gap-1">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ${u.role === 'cskh' ? 'Quyền CSKH' : 'Nâng CSKH'}
+                      </button>
+                      <button onclick="openMemberEditModal('${u.id}')" class="py-1.5 px-2 rounded-lg bg-white border border-slate-200 text-slate-700 font-bold text-[11px] flex items-center justify-center gap-1">
+                        <i data-lucide="user-cog" class="w-3.5 h-3.5"></i> Sửa TV
+                      </button>
+                      <button onclick="adminToggleLock('${u.id}')" class="py-1.5 px-2 rounded-lg ${u.locked ? 'bg-emerald-600 text-white' : 'bg-red-50 text-red-600 border border-red-200'} font-bold text-[11px]">
+                        ${u.locked ? 'Mở khóa' : 'Khóa TK'}
+                      </button>
+                    </div>
+                  ` : `
+                    <div class="pt-1 border-t border-slate-200/70 text-[11px] text-slate-500">
+                      Ngân hàng: <b>${formatBankSummary(u) || 'Chưa cập nhật'}</b>
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join("")}
           </div>
         `;
       }
@@ -1839,6 +1958,157 @@
       }
 
       return renderSeparatedAdminSetting(adminSection);
+    }
+
+    // UPGRADE / CONFIGURE CSKH ROLE & PERMISSIONS MODAL
+    function openCskhRoleModal(uid) {
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return;
+      const perms = u.cskhPerms || { ...DEFAULT_CSKH_PERMS };
+
+      openModal(`
+        <form onsubmit="saveCskhRole(event, '${u.id}')" class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-[15px]">Phân Quyền CSKH Hỗ Trợ</h3>
+              <p class="text-xs text-slate-500">Thành viên: <b>${u.name}</b> (@${u.username})</p>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-slate-700">Vai trò trên hệ thống *</label>
+            <select id="cskh-role-select" onchange="document.getElementById('cskh-perms-box').classList.toggle('hidden', this.value !== 'cskh')" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white">
+              <option value="cskh" ${u.role === 'cskh' ? 'selected' : ''}>Nhân Viên CSKH (Hỗ trợ quản lý)</option>
+              <option value="ctv" ${u.role === 'ctv' ? 'selected' : ''}>Cộng Tác Viên (CTV thường)</option>
+            </select>
+          </div>
+
+          <div id="cskh-perms-box" class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-3 space-y-2 ${u.role === 'ctv' ? '' : ''}">
+            <p class="text-xs font-extrabold text-indigo-900">Chọn quyền hỗ trợ cho CSKH này:</p>
+            <label class="flex items-center gap-2 text-xs text-slate-800 cursor-pointer">
+              <input id="perm-orders" type="checkbox" ${perms.manageOrders ? 'checked' : ''} class="rounded border-slate-300" />
+              <span>Duyệt & cập nhật tình trạng đơn hàng</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-800 cursor-pointer">
+              <input id="perm-products" type="checkbox" ${perms.manageProducts ? 'checked' : ''} class="rounded border-slate-300" />
+              <span>Đăng mới & chỉnh sửa sản phẩm</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-800 cursor-pointer">
+              <input id="perm-withdrawals" type="checkbox" ${perms.manageWithdrawals ? 'checked' : ''} class="rounded border-slate-300" />
+              <span>Duyệt lệnh rút tiền của CTV</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-800 cursor-pointer">
+              <input id="perm-notice" type="checkbox" ${perms.manageNotice ? 'checked' : ''} class="rounded border-slate-300" />
+              <span>Chỉnh sửa thông báo & ảnh bìa</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-800 cursor-pointer">
+              <input id="perm-members" type="checkbox" ${perms.viewMembers ? 'checked' : ''} class="rounded border-slate-300" />
+              <span>Xem danh sách thành viên CTV</span>
+            </label>
+            <p class="text-[11px] text-slate-500 pt-1">* CSKH không thể đổi mật khẩu Admin, xóa thành viên hay sửa cấu hình Cloud/Telegram.</p>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs">
+            Lưu Vai Trò & Phân Quyền
+          </button>
+        </form>
+      `);
+    }
+
+    async function saveCskhRole(e, uid) {
+      e.preventDefault();
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return;
+      const newRole = document.getElementById("cskh-role-select").value;
+      u.role = newRole;
+      if (newRole === "cskh") {
+        u.cskhPerms = {
+          manageOrders: !!document.getElementById("perm-orders").checked,
+          manageProducts: !!document.getElementById("perm-products").checked,
+          manageWithdrawals: !!document.getElementById("perm-withdrawals").checked,
+          manageNotice: !!document.getElementById("perm-notice").checked,
+          viewMembers: !!document.getElementById("perm-members").checked
+        };
+      } else {
+        u.cskhPerms = null;
+      }
+      await syncToCloud();
+      await sendTelegramAlert(`<b>CẬP NHẬT VAI TRÒ NHÂN SỰ</b>\n• Thành viên: <b>${u.name}</b> (@${u.username})\n• Vai trò mới: <b>${newRole === 'cskh' ? 'Nhân Viên CSKH' : 'CTV thường'}</b>`);
+      closeModal();
+      showToast(newRole === "cskh" ? `Đã nâng cấp ${u.name} lên CSKH!` : `Đã chuyển ${u.name} về CTV thường.`);
+      render();
+    }
+
+    // FULL MEMBER EDIT MODAL (NAME, PHONE, BALANCE, PASSWORD, DELETE)
+    function openMemberEditModal(uid) {
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return;
+      openModal(`
+        <form onsubmit="saveMemberDetails(event, '${u.id}')" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-[15px]">Chỉnh Sửa Thành Viên (@${u.username})</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+
+          <div>
+            <label class="text-xs font-bold text-slate-700">Họ và tên *</label>
+            <input required id="ed-m-name" value="${u.name}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs font-bold text-slate-700">Số điện thoại *</label>
+              <input required id="ed-m-phone" value="${u.phone}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Số dư ví (đ) *</label>
+              <input required id="ed-m-bal" type="number" value="${u.balance || 0}" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold" />
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Đặt lại mật khẩu mới (Để trống nếu giữ nguyên)</label>
+            <input id="ed-m-pass" type="text" placeholder="Nhập mật khẩu mới cho thành viên..." class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs text-slate-600">
+            <p><b>Mã Ref:</b> ${u.refCode || 'N/A'} • <b>Ngân hàng:</b> ${formatBankSummary(u) || 'Chưa lưu'}</p>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="deleteMemberAccount('${u.id}')" class="px-3.5 py-3 rounded-xl bg-red-50 text-red-600 font-bold text-xs shrink-0">
+              Xóa TV
+            </button>
+            <button type="submit" class="flex-1 py-3 rounded-xl brand-gradient text-white font-extrabold text-xs">
+              Lưu Thay Đổi Thành Viên
+            </button>
+          </div>
+        </form>
+      `);
+    }
+
+    async function saveMemberDetails(e, uid) {
+      e.preventDefault();
+      const u = state.users.find(x => x.id === uid);
+      if (!u) return;
+      u.name = document.getElementById("ed-m-name").value.trim();
+      u.phone = document.getElementById("ed-m-phone").value.trim();
+      u.balance = Number(document.getElementById("ed-m-bal").value || 0);
+      const newPass = document.getElementById("ed-m-pass").value.trim();
+      if (newPass) u.password = newPass;
+      await syncToCloud();
+      closeModal();
+      showToast("Đã cập nhật thông tin thành viên!");
+      render();
+    }
+
+    async function deleteMemberAccount(uid) {
+      const u = state.users.find(x => x.id === uid);
+      if (!u || u.role === "admin") return;
+      if (!confirm(`Xóa vĩnh viễn tài khoản thành viên ${u.name} (@${u.username})?`)) return;
+      state.users = state.users.filter(x => x.id !== uid);
+      await syncToCloud();
+      closeModal();
+      showToast("Đã xóa tài khoản thành viên.");
+      render();
     }
 
     function renderSeparatedAdminSetting(sec) {
@@ -2171,7 +2441,7 @@
           </div>
 
           <div>
-            <label class="text-xs font-bold text-slate-500">Link nguồn hàng gốc (Chỉ Admin thấy)</label>
+            <label class="text-xs font-bold text-slate-500">Link nguồn hàng gốc (Chỉ Admin/CSKH thấy)</label>
             <input id="p-source" value="${ep ? ep.sourceLink : ''}" placeholder="Link TTS Dropship / Cuccu / Droppii..." class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
           </div>
 
@@ -2382,23 +2652,12 @@
       render();
     }
 
-    async function adminAdjustBalance(uid) {
-      const u = state.users.find(x => x.id === uid);
-      if (!u) return;
-      const val = prompt(`Nhập số dư mới cho CTV ${u.name} (Hiện tại: ${u.balance}):`, u.balance);
-      if (val === null || isNaN(Number(val))) return;
-      u.balance = Number(val);
-      await syncToCloud();
-      showToast("Đã cập nhật số dư ví CTV!");
-      render();
-    }
-
     async function adminToggleLock(uid) {
       const u = state.users.find(x => x.id === uid);
       if (!u) return;
       u.locked = !u.locked;
       await syncToCloud();
-      showToast(u.locked ? "Đã khóa tài khoản CTV." : "Đã mở khóa tài khoản CTV.");
+      showToast(u.locked ? "Đã khóa tài khoản thành viên." : "Đã mở khóa tài khoản thành viên.");
       render();
     }
 
@@ -2444,7 +2703,7 @@
     function render() {
       const container = document.getElementById("app-content");
       const curUser = getCurrentUser();
-      if (curUser && curUser.role === "admin") {
+      if (isStaffUser(curUser)) {
         container.innerHTML = renderAdminWorkspace();
       } else if (activeTab === "home") {
         container.innerHTML = renderHome();
@@ -2466,12 +2725,11 @@
     render();
     pullFromCloud(true, false).then(() => {
       const curUser = getCurrentUser();
-      if (!curUser || curUser.role !== "admin") {
+      if (!isStaffUser(curUser)) {
         setTimeout(() => openAnnouncementPopup(false), 300);
       }
     });
 
-    // Safe background polling (skips re-render when typing or modal is open)
     setInterval(() => {
       if (document.visibilityState === "visible" && !isUserTypingOrModalOpen()) {
         pullFromCloud(true, false);

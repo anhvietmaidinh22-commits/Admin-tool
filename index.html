@@ -18,6 +18,7 @@
     .animate-marquee { display: inline-block; white-space: nowrap; animation: marquee 20s linear infinite; }
     .glass-nav { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(14px); }
     .card-shadow { box-shadow: 0 4px 16px -2px rgba(15, 23, 42, 0.05); }
+    .shopee-chip-active { border-color: #4f46e5; background-color: #eef2ff; color: #4338ca; font-weight: 700; }
   </style>
 </head>
 <body class="max-w-md mx-auto min-h-screen bg-[#f1f5f9] relative shadow-2xl">
@@ -129,24 +130,32 @@
     const DEFAULT_SUPABASE_URL = "https://sigudratdxuzbizuvxbq.supabase.co";
     const DEFAULT_SUPABASE_KEY = "";
     const DEFAULT_BRAND_IMG = "https://i.ibb.co/yc5PbqgN/1796118799117.png";
-    const STORAGE_KEY = "vietanh_shop_v7_state";
+    const STORAGE_KEY = "vietanh_shop_v8_state";
+
+    // Capture referral code from URL (?ref=...) if present
+    const urlParams = new URLSearchParams(window.location.search);
+    const incomingRefCode = (urlParams.get("ref") || "").trim().toLowerCase();
+    if (incomingRefCode) {
+      localStorage.setItem("vietanh_ref_code", incomingRefCode);
+    }
 
     const defaultState = {
       settings: {
         shopName: "VIET ANH SHOP",
         slogan: "Kho Sỉ & Dropship CTV 0 Đồng",
-        marquee: "Chào mừng CTV đến với VIET ANH SHOP! Không cần vốn, không ôm hàng — Copy bài & tải ảnh đăng bán, chốt đơn nhận hoa hồng ngay!",
+        marquee: "Chào mừng CTV đến với VIET ANH SHOP! Không cần vốn, không ôm hàng — Copy bài & tải ảnh đăng bán, chốt đơn nhận hoa hồng sau khi sàn duyệt!",
         bannerTitle: "THƯỞNG NÓNG CTV MỚI TUẦN NÀY",
-        bannerDesc: "Chốt đủ 5 đơn đầu tiên thưởng thêm 50.000đ trực tiếp vào ví. Hỗ trợ lên đơn COD toàn quốc!",
+        bannerDesc: "Chốt đủ 5 đơn đầu tiên thưởng thêm 50.000đ trực tiếp vào ví. Tuyển CTV mới nhận thêm hoa hồng giới thiệu!",
         logoImage: DEFAULT_BRAND_IMG,
         bannerImage: DEFAULT_BRAND_IMG,
         botAvatar: DEFAULT_BRAND_IMG,
         defaultCtvAvatar: DEFAULT_BRAND_IMG,
+        refBonusAmount: 10000,
         groupLink: "https://t.me/vietanhenter",
         supportZalo: "0339498650",
         supportTele: "https://t.me/vietanhenter",
         supportNote: "Hỗ trợ duyệt đơn & cấp nguồn hàng từ 08:00 - 22:00 hàng ngày.",
-        botWelcome: "Xin chào! Tôi là trợ lý ảo của VIET ANH SHOP. Bạn cần hướng dẫn quy trình bán hàng, lấy bài đăng hay liên hệ Admin? Chọn nhanh chủ đề bên dưới nhé:",
+        botWelcome: "Xin chào! Tôi là trợ lý ảo của VIET ANH SHOP. Bạn cần hướng dẫn quy trình bán hàng, lấy bài đăng, tuyển ref hay liên hệ Admin? Chọn nhanh chủ đề bên dưới nhé:",
         tgBotToken: "",
         tgChatId: "",
         sbUrl: DEFAULT_SUPABASE_URL,
@@ -154,8 +163,8 @@
         categories: ["Tất cả", "Thời trang", "Phụ kiện", "Đồ Decor", "Mỹ phẩm", "Ăn vặt"]
       },
       users: [
-        { id: "u_admin", username: "admin", password: "123456", name: "Admin Việt Anh", phone: "0339498650", role: "admin", balance: 0, locked: false, bankInfo: "", avatar: DEFAULT_BRAND_IMG },
-        { id: "u_ctv1", username: "ctv01", password: "123456", name: "Nguyễn Minh Anh", phone: "0988111222", role: "ctv", balance: 125000, locked: false, bankInfo: "MB Bank - 0988111222 - NGUYEN MINH ANH", avatar: DEFAULT_BRAND_IMG }
+        { id: "u_admin", username: "admin", password: "123456", name: "Admin Việt Anh", phone: "0339498650", role: "admin", balance: 0, locked: false, bankName: "", bankAccount: "", bankHolder: "", refBy: "", refEarnings: 0, avatar: DEFAULT_BRAND_IMG },
+        { id: "u_ctv1", username: "ctv01", password: "123456", name: "Nguyễn Minh Anh", phone: "0988111222", role: "ctv", balance: 125000, locked: false, bankName: "MB Bank", bankAccount: "0988111222", bankHolder: "NGUYEN MINH ANH", refBy: "", refEarnings: 0, avatar: DEFAULT_BRAND_IMG }
       ],
       products: [
         {
@@ -167,10 +176,11 @@
           adminSharePercent: 60,
           ctvCommission: 22000,
           adminProfit: 33000,
-          sizes: "Size M (45-55kg), L (56-68kg), XL (69-82kg)",
+          sizes: "S, M, L, XL",
+          colors: "Đen, Trắng, Kem, Nâu",
           stock: 120,
           sourceLink: "https://dropship.thitruongsi.com",
-          postContent: "ÁO THUN FORM RỘNG COTTON 250GSM HOT TREND\n- Kích thước: Size M (45-55kg), L (56-68kg), XL (69-82kg)\n- Giá bán lẻ: 145.000đ\n- Giao hàng toàn quốc, nhận hàng kiểm tra thanh toán\n- Nhắn tin đặt size và địa chỉ để em lên đơn ngay nhé!",
+          postContent: "ÁO THUN FORM RỘNG COTTON 250GSM HOT TREND\n- Kích thước: S, M, L, XL\n- Màu sắc: Đen, Trắng, Kem, Nâu\n- Giá bán lẻ: 145.000đ\n- Giao hàng toàn quốc, nhận hàng kiểm tra thanh toán\n- Để lại Size + Màu + SĐT + Địa chỉ để em lên đơn ngay nhé!",
           images: [
             "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80",
             "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=80"
@@ -187,10 +197,11 @@
           adminSharePercent: 60,
           ctvCommission: 20000,
           adminProfit: 30000,
-          sizes: "Freesize (22cm x 14cm)",
+          sizes: "Freesize",
+          colors: "Đen, Trắng kem, Nâu tây",
           stock: 85,
           sourceLink: "https://cuccu.vn",
-          postContent: "TÚI ĐEO CHÉO DA PU THỜI TRANG HÀN QUỐC KÈM DÂY XÍCH\n- Kích thước: Freesize (22cm x 14cm)\n- Giá bán lẻ: 139.000đ\n- Giao hàng toàn quốc, nhận hàng kiểm tra thanh toán\n- Nhắn tin đặt hàng kèm SĐT + Địa chỉ em gửi tận nơi!",
+          postContent: "TÚI ĐEO CHÉO DA PU THỜI TRANG HÀN QUỐC KÈM DÂY XÍCH\n- Kích thước: Freesize\n- Màu sắc: Đen, Trắng kem, Nâu tây\n- Giá bán lẻ: 139.000đ\n- Giao hàng toàn quốc, nhận hàng kiểm tra thanh toán\n- Nhắn tin đặt hàng kèm Màu + SĐT + Địa chỉ em gửi tận nơi!",
           images: [
             "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&q=80",
             "https://images.unsplash.com/photo-1591561954557-26941169b49e?w=600&q=80"
@@ -206,7 +217,8 @@
           ctvName: "Nguyễn Minh Anh",
           productId: "sp_01",
           productName: "Áo Thun Form Rộng Unisex Cotton 250gsm Hot Trend",
-          size: "Size L",
+          size: "L",
+          color: "Đen",
           qty: 1,
           customerName: "Trần Thu Hà",
           customerPhone: "0912345678",
@@ -230,6 +242,14 @@
     let editingProductId = null;
     let tempProductImages = [];
     let chatHistory = [];
+
+    // Shopee-style variant selection state for order modal
+    let orderDraft = {
+      productId: null,
+      size: "",
+      color: "",
+      qty: 1
+    };
 
     function saveLocal() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -315,19 +335,21 @@
     // ==========================================
     // 3. AUTO-GENERATE POST FOR CTV FROM PRODUCT
     // ==========================================
-    function generatePostFromFields(name, price, sizes, stock, hasImages = true) {
+    function generatePostFromFields(name, price, sizes, colors, stock, hasImages = true) {
       const cleanName = (name || "Sản Phẩm Mới").trim();
       const cleanPrice = Number(price || 0) > 0 ? fmtMoney(price) : "Liên hệ báo giá";
       const cleanSize = (sizes || "Đủ kích thước").trim();
+      const cleanColor = (colors || "Đủ màu").trim();
       const cleanStock = Number(stock || 0) > 0 ? `${stock} sản phẩm sẵn kho` : "Sẵn hàng giao ngay";
       const photoNote = hasImages ? "Ảnh thật kèm theo bài đăng." : "Liên hệ xem thêm ảnh chi tiết.";
-      return `${cleanName.toUpperCase()}\n- Giá bán lẻ: ${cleanPrice}\n- Kích thước: ${cleanSize}\n- Tình trạng: ${cleanStock} (${photoNote})\n- Giao hàng toàn quốc, nhận hàng kiểm tra thanh toán\n- Để lại kích thước + SĐT + Địa chỉ để em lên đơn ngay nhé!`;
+      return `${cleanName.toUpperCase()}\n- Giá bán lẻ: ${cleanPrice}\n- Kích thước: ${cleanSize}\n- Màu sắc: ${cleanColor}\n- Tình trạng: ${cleanStock} (${photoNote})\n- Giao hàng toàn quốc, nhận hàng kiểm tra thanh toán\n- Để lại Size + Màu + SĐT + Địa chỉ để em lên đơn ngay nhé!`;
     }
 
     function autoFillProductPost(forceOverwrite = false) {
       const nameEl = document.getElementById("p-name");
       const priceEl = document.getElementById("p-price");
       const sizeEl = document.getElementById("p-sizes");
+      const colorEl = document.getElementById("p-colors");
       const stockEl = document.getElementById("p-stock");
       const postEl = document.getElementById("p-post");
       if (!nameEl || !postEl) return;
@@ -339,6 +361,7 @@
         nameEl.value,
         priceEl ? priceEl.value : 0,
         sizeEl ? sizeEl.value : "",
+        colorEl ? colorEl.value : "",
         stockEl ? stockEl.value : 0,
         previewImgs.length > 0
       );
@@ -346,7 +369,7 @@
 
     function getAutoPostText(p) {
       if (p.postContent && p.postContent.trim()) return p.postContent.trim();
-      return generatePostFromFields(p.name, p.platformPrice, p.sizes, p.stock, p.images && p.images.length > 0);
+      return generatePostFromFields(p.name, p.platformPrice, p.sizes, p.colors, p.stock, p.images && p.images.length > 0);
     }
 
     // ==========================================
@@ -355,9 +378,9 @@
     const BOT_SUGGESTIONS = [
       "Quy trình bán hàng 0 đồng cho người mới?",
       "Cách copy bài viết & tải ảnh đăng bán?",
-      "Cách đặt sản phẩm khi có khách chốt đơn?",
-      "Chính sách hoa hồng & rút tiền về ngân hàng?",
-      "Phí ship & xử lý hoàn hàng như thế nào?",
+      "Cách chọn size, màu, số lượng & đặt đơn?",
+      "Khi nào hoa hồng về ví & cách rút tiền?",
+      "Cách tuyển CTV (Ref) nhận thưởng?",
       "Danh sách sản phẩm đang có sẵn & tồn kho?",
       "Liên hệ Admin & vào nhóm CTV ở đâu?"
     ];
@@ -449,35 +472,35 @@
 
       if (q.includes("0 đồng") || q.includes("người mới") || q.includes("quy trình") || q.includes("bắt đầu") || q.includes("làm sao")) {
         return {
-          text: `Quy trình bán hàng 0 đồng tại ${s.shopName}:\n\n1. Đăng ký tài khoản CTV miễn phí ở mục Tài Khoản.\n2. Vào Kho Hàng chọn sản phẩm muốn bán, bấm "Copy bài" và "Lưu ảnh".\n3. Đăng bài lên Facebook, Zalo, TikTok hoặc hội nhóm.\n4. Khi có khách chốt đơn, bấm "Đặt SP / Lên Đơn" và nhập thông tin khách.\n5. Hệ thống đẩy đơn về Bot Telegram cho Admin đặt giao, đơn thành công bạn nhận hoa hồng vào Ví Tiền!`,
+          text: `Quy trình bán hàng 0 đồng tại ${s.shopName}:\n\n1. Đăng ký tài khoản CTV miễn phí ở mục Tài Khoản.\n2. Vào Kho Hàng chọn sản phẩm muốn bán, bấm "Copy bài" và "Lưu ảnh".\n3. Đăng bài lên Facebook, Zalo, TikTok hoặc hội nhóm.\n4. Khi có khách chốt đơn, bấm "Đặt SP / Lên Đơn", chọn Size, Màu, Số lượng và điền địa chỉ nhận hàng.\n5. Sau khi sàn/Admin duyệt đơn thành công, tiền hoa hồng sẽ cộng vào Ví Tiền cho bạn!`,
           showContactLinks: false
         };
       }
 
       if (q.includes("copy") || q.includes("bài") || q.includes("ảnh") || q.includes("tải") || q.includes("lưu")) {
         return {
-          text: `Cách lấy bài viết và hình ảnh sản phẩm:\n\n• Mỗi sản phẩm đều có bài viết tự động soạn sẵn từ thông tin giá, kích thước và số lượng.\n• Bấm "Copy bài" để sao chép nội dung đăng cho khách và bấm "Lưu ảnh" để tải ảnh về máy.`,
+          text: `Cách lấy bài viết và hình ảnh sản phẩm:\n\n• Mỗi sản phẩm đều có bài viết tự động soạn sẵn gồm tên, giá, kích thước, màu sắc và số lượng.\n• Bấm "Copy bài" để sao chép nội dung đăng cho khách và bấm "Lưu ảnh" để tải ảnh về máy.`,
           showContactLinks: false
         };
       }
 
-      if (q.includes("đặt") || q.includes("lên đơn") || q.includes("cod") || q.includes("chốt") || q.includes("khách")) {
+      if (q.includes("size") || q.includes("màu") || q.includes("số lượng") || q.includes("đặt") || q.includes("lên đơn")) {
         return {
-          text: `Cách đặt sản phẩm khi có khách:\n\n1. Đăng nhập tài khoản CTV.\n2. Bấm "Đặt SP / Lên Đơn" trên sản phẩm khách mua.\n3. Nhập kích thước, số lượng, họ tên, SĐT và địa chỉ khách.\n4. Gửi đơn xong, thông tin khách sẽ tự động đẩy về Bot Telegram của Admin để xử lý giao hàng ngay.`,
+          text: `Khi có khách chốt đơn:\n\n1. Bấm "Đặt SP / Lên Đơn" trên sản phẩm.\n2. Chọn nhanh nút Kích thước, nút Màu sắc và tăng giảm Số lượng theo phong cách Shopee.\n3. Nhập họ tên, SĐT và địa chỉ nhận hàng rồi gửi đơn.\n4. Hoa hồng sẽ được trả vào ví sau khi sàn/Admin duyệt đơn giao thành công.`,
           showContactLinks: false
         };
       }
 
-      if (q.includes("rút") || q.includes("hoa hồng") || q.includes("tiền") || q.includes("lương") || q.includes("thanh toán") || q.includes("ví")) {
+      if (q.includes("rút") || q.includes("hoa hồng") || q.includes("tiền") || q.includes("duyệt") || q.includes("ví")) {
         return {
-          text: `Chính sách Hoa hồng & Rút tiền:\n\n• Mức hoa hồng từng sản phẩm hiển thị rõ ngay trên thẻ sản phẩm.\n• Khi đơn hoàn tất, tiền hoa hồng cộng vào Ví Tiền.\n• Số dư từ 50.000đ có thể tạo lệnh rút tiền về ngân hàng.`,
+          text: `Quy định Hoa hồng & Rút tiền:\n\n• Hoa hồng đơn hàng được trả vào ví sau khi sàn/Admin duyệt đơn thành công.\n• Trong mục Ví Tiền, bạn có thể xem rõ Số dư khả dụng, Hoa hồng chờ duyệt, lưu thông tin tài khoản ngân hàng và tạo lệnh rút tiền khi đạt từ 50.000đ.`,
           showContactLinks: false
         };
       }
 
-      if (q.includes("ship") || q.includes("vận chuyển") || q.includes("hoàn") || q.includes("bom") || q.includes("đổi trả")) {
+      if (q.includes("ref") || q.includes("tuyển") || q.includes("giới thiệu") || q.includes("mời")) {
         return {
-          text: `Quy định Phí ship & Hoàn hàng:\n\n• Giao hàng toàn quốc, khách nhận hàng kiểm tra trước khi thanh toán.\n• Nếu đơn hoàn hàng, CTV không mất vốn nhập hàng (chỉ không tính hoa hồng đơn đó).`,
+          text: `Chương trình Tuyển Ref (CTV mới):\n\n• Vào mục Tài Khoản để lấy Mã giới thiệu hoặc Link mời CTV của riêng bạn.\n• Khi CTV mới đăng ký qua link/mã của bạn, hệ thống tự động ghi nhận F1 và thưởng ${fmtMoney(s.refBonusAmount || 10000)}/CTV mới!`,
           showContactLinks: false
         };
       }
@@ -485,7 +508,7 @@
       if (q.includes("sản phẩm") || q.includes("hàng") || q.includes("giá") || q.includes("tồn") || q.includes("số lượng")) {
         const activeList = state.products.filter(p => p.active);
         if (activeList.length === 0) return { text: "Hiện kho đang cập nhật thêm mẫu mới, bạn quay lại sau ít phút nhé!", showContactLinks: false };
-        const topItems = activeList.slice(0, 4).map((p, i) => `${i + 1}. ${p.name} — Giá: ${fmtMoney(p.platformPrice)} | Size: ${p.sizes || 'Chuẩn'} | Kho: ${p.stock || 0} SP (HH: +${fmtMoney(p.ctvCommission)})`).join("\n");
+        const topItems = activeList.slice(0, 4).map((p, i) => `${i + 1}. ${p.name} — Giá: ${fmtMoney(p.platformPrice)} | Size: ${p.sizes || 'Chuẩn'} | Màu: ${p.colors || 'Đủ màu'} | Kho: ${p.stock ?? 0} (HH: +${fmtMoney(p.ctvCommission)})`).join("\n");
         return {
           text: `Kho hiện có ${activeList.length} sản phẩm:\n\n${topItems}\n\nVào mục Kho Hàng để xem chi tiết và đặt đơn cho khách nhé!`,
           showContactLinks: false
@@ -696,6 +719,7 @@
                       <span class="truncate">Size: ${p.sizes || 'Chuẩn'}</span>
                       <span class="shrink-0 font-semibold">Kho: ${p.stock ?? 0}</span>
                     </div>
+                    ${p.colors ? `<p class="text-[10px] text-slate-400 truncate mt-0.5">Màu: ${p.colors}</p>` : ''}
                     <div class="mt-1.5 flex items-baseline justify-between">
                       <span class="text-indigo-600 font-extrabold text-sm">${fmtMoney(p.platformPrice)}</span>
                       <span class="text-[10px] text-slate-400">Đã bán ${p.sold || 0}</span>
@@ -724,7 +748,7 @@
     }
 
     // ==========================================
-    // 7. CTV POST TOOL, IMAGE DOWNLOAD & ORDER -> TELEGRAM
+    // 7. CTV POST TOOL, SHOPEE-STYLE ORDER MODAL & TELEGRAM
     // ==========================================
     function copyProductPost(pid) {
       const p = state.products.find(x => x.id === pid);
@@ -802,13 +826,14 @@
                 <p class="font-extrabold text-base text-indigo-600">${fmtMoney(p.platformPrice)}</p>
               </div>
               <div class="text-right">
-                <p class="text-[11px] text-slate-500">Hoa hồng CTV nhận</p>
+                <p class="text-[11px] text-slate-500">Hoa hồng (sau duyệt)</p>
                 <p class="font-extrabold text-base text-emerald-600">+${fmtMoney(p.ctvCommission)}</p>
               </div>
             </div>
-            <div class="flex items-center justify-between text-xs text-slate-600 mt-2 bg-slate-50/70 px-3 py-2 rounded-xl">
-              <span><b>Kích thước:</b> ${p.sizes || 'Tiêu chuẩn'}</span>
-              <span><b>Số lượng kho:</b> ${p.stock ?? 0}</span>
+            <div class="mt-2 bg-slate-50/70 px-3 py-2 rounded-xl text-xs text-slate-600 space-y-1">
+              <p><b>Kích thước:</b> ${p.sizes || 'Tiêu chuẩn'}</p>
+              <p><b>Màu sắc:</b> ${p.colors || 'Đủ màu'}</p>
+              <p><b>Số lượng kho:</b> ${p.stock ?? 0} sản phẩm</p>
             </div>
           </div>
 
@@ -832,6 +857,11 @@
       `);
     }
 
+    function parseChips(rawStr, fallbackList = []) {
+      const items = (rawStr || "").split(/[,|/]/).map(s => s.trim()).filter(Boolean);
+      return items.length ? items : fallbackList;
+    }
+
     function openOrderModal(pid) {
       if (!currentUser) {
         showToast("Vui lòng đăng nhập tài khoản CTV để đặt sản phẩm!");
@@ -840,42 +870,118 @@
       }
       const p = state.products.find(x => x.id === pid);
       if (!p) return;
+
+      const sizeList = parseChips(p.sizes, ["Freesize"]);
+      const colorList = parseChips(p.colors, ["Mặc định"]);
+
+      if (orderDraft.productId !== pid) {
+        orderDraft = {
+          productId: pid,
+          size: sizeList[0] || "",
+          color: colorList[0] || "",
+          qty: 1
+        };
+      }
+
+      renderShopeeOrderModal(p, sizeList, colorList);
+    }
+
+    function selectOrderVariant(type, val) {
+      const p = state.products.find(x => x.id === orderDraft.productId);
+      if (!p) return;
+      const custName = document.getElementById("ord-name")?.value || "";
+      const custPhone = document.getElementById("ord-phone")?.value || "";
+      const custAddr = document.getElementById("ord-address")?.value || "";
+
+      if (type === "size") orderDraft.size = val;
+      if (type === "color") orderDraft.color = val;
+      if (type === "qty") {
+        const maxQty = p.stock > 0 ? p.stock : 999;
+        orderDraft.qty = Math.min(maxQty, Math.max(1, val));
+      }
+
+      renderShopeeOrderModal(p, parseChips(p.sizes, ["Freesize"]), parseChips(p.colors, ["Mặc định"]), { custName, custPhone, custAddr });
+    }
+
+    function renderShopeeOrderModal(p, sizeList, colorList, savedCustomer = {}) {
+      const totalCod = Number(p.platformPrice || 0) * orderDraft.qty;
+      const totalComm = Number(p.ctvCommission || 0) * orderDraft.qty;
+
       openModal(`
-        <form onsubmit="submitCtvOrder(event, '${p.id}')" class="space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-base">Đặt Sản Phẩm Cho Khách</h3>
-            <button type="button" onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <form onsubmit="submitCtvOrder(event, '${p.id}')" class="space-y-3.5">
+          <!-- SHOPEE PRODUCT HEADER -->
+          <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div class="flex items-center gap-3">
+              <img src="${p.images[0] || ''}" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0" />
+              <div>
+                <p class="font-extrabold text-xs text-slate-900 line-clamp-2">${p.name}</p>
+                <p class="text-sm font-extrabold text-indigo-600 mt-1">${fmtMoney(totalCod)}</p>
+                <p class="text-[11px] text-slate-500">Kho còn: <b>${p.stock ?? 0}</b> • HH ước tính: <b class="text-emerald-600">+${fmtMoney(totalComm)}</b></p>
+              </div>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100 shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
 
-          <div class="bg-slate-50 p-2.5 rounded-xl flex items-center gap-2.5 border border-slate-200">
-            <img src="${p.images[0] || ''}" class="w-12 h-12 rounded-lg object-cover" />
-            <div class="min-w-0 flex-1">
-              <p class="font-bold text-xs truncate">${p.name}</p>
-              <p class="text-[11px] text-slate-500">Đơn giá: <b class="text-indigo-600">${fmtMoney(p.platformPrice)}</b> • Hoa hồng: <b class="text-emerald-600">+${fmtMoney(p.ctvCommission)}/SP</b></p>
+          <!-- SHOPEE SIZE CHIPS -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">Kích thước</span>
+              <span class="font-bold text-indigo-600">${orderDraft.size || 'Chưa chọn'}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${sizeList.map(sz => `
+                <button type="button" onclick="selectOrderVariant('size', '${sz.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg border text-xs transition ${orderDraft.size === sz ? 'shopee-chip-active' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'}">
+                  ${sz}
+                </button>
+              `).join("")}
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
+          <!-- SHOPEE COLOR CHIPS -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700">Màu sắc</span>
+              <span class="font-bold text-indigo-600">${orderDraft.color || 'Chưa chọn'}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${colorList.map(cl => `
+                <button type="button" onclick="selectOrderVariant('color', '${cl.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg border text-xs transition flex items-center gap-1.5 ${orderDraft.color === cl ? 'shopee-chip-active' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'}">
+                  <img src="${p.images[0] || ''}" class="w-4 h-4 rounded-xs object-cover" />
+                  <span>${cl}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <!-- SHOPEE QUANTITY STEPPER -->
+          <div class="flex items-center justify-between py-1.5 border-y border-slate-100">
+            <span class="text-xs font-bold text-slate-700">Số lượng</span>
+            <div class="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white">
+              <button type="button" onclick="selectOrderVariant('qty', ${orderDraft.qty - 1})" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 font-bold">-</button>
+              <span class="w-10 text-center text-xs font-extrabold text-slate-900">${orderDraft.qty}</span>
+              <button type="button" onclick="selectOrderVariant('qty', ${orderDraft.qty + 1})" class="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-slate-100 font-bold">+</button>
+            </div>
+          </div>
+
+          <!-- COMMISSION AFTER APPROVAL NOTICE -->
+          <div class="bg-emerald-50 border border-emerald-200/80 rounded-xl px-3 py-2 text-[11px] text-emerald-800 font-medium">
+            Hoa hồng <b>+${fmtMoney(totalComm)}</b> sẽ được trả vào ví của bạn sau khi sàn / Admin duyệt đơn thành công.
+          </div>
+
+          <!-- CUSTOMER ADDRESS INFO (KEPT CLEAR) -->
+          <div class="space-y-2.5 pt-0.5">
             <div>
-              <label class="text-xs font-bold text-slate-700">Kích thước khách chọn *</label>
-              <input required id="ord-size" placeholder="VD: Size L (${p.sizes})" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+              <label class="text-xs font-bold text-slate-700">Họ tên khách nhận hàng *</label>
+              <input required id="ord-name" value="${savedCustomer.custName || ''}" placeholder="Nhập tên người nhận" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
             </div>
             <div>
-              <label class="text-xs font-bold text-slate-700">Số lượng đặt *</label>
-              <input required id="ord-qty" type="number" min="1" max="${p.stock > 0 ? p.stock : 999}" value="1" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold" />
+              <label class="text-xs font-bold text-slate-700">Số điện thoại khách *</label>
+              <input required id="ord-phone" type="tel" value="${savedCustomer.custPhone || ''}" placeholder="VD: 0987654321" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
             </div>
-          </div>
-          <div>
-            <label class="text-xs font-bold text-slate-700">Họ tên khách nhận hàng *</label>
-            <input required id="ord-name" placeholder="Nhập tên người nhận" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
-          </div>
-          <div>
-            <label class="text-xs font-bold text-slate-700">Số điện thoại khách *</label>
-            <input required id="ord-phone" type="tel" placeholder="VD: 0987654321" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
-          </div>
-          <div>
-            <label class="text-xs font-bold text-slate-700">Địa chỉ giao hàng chi tiết *</label>
-            <textarea required id="ord-address" rows="2" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành..." class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs"></textarea>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Địa chỉ giao hàng chi tiết *</label>
+              <textarea required id="ord-address" rows="2" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành..." class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs">${savedCustomer.custAddr || ''}</textarea>
+            </div>
           </div>
 
           <button type="submit" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs shadow-md">
@@ -889,8 +995,10 @@
       e.preventDefault();
       const p = state.products.find(x => x.id === pid);
       if (!p) return;
-      const qty = Math.max(1, Number(document.getElementById("ord-qty").value || 1));
-      const size = document.getElementById("ord-size").value.trim();
+
+      const qty = Math.max(1, Number(orderDraft.qty || 1));
+      const size = orderDraft.size || "Tiêu chuẩn";
+      const color = orderDraft.color || "Mặc định";
       const customerName = document.getElementById("ord-name").value.trim();
       const customerPhone = document.getElementById("ord-phone").value.trim();
       const customerAddress = document.getElementById("ord-address").value.trim();
@@ -910,6 +1018,7 @@
         productId: p.id,
         productName: p.name,
         size,
+        color,
         qty,
         customerName,
         customerPhone,
@@ -921,14 +1030,15 @@
         createdAt: new Date().toLocaleString("vi-VN")
       };
       state.orders.unshift(newOrder);
+      orderDraft = { productId: null, size: "", color: "", qty: 1 };
       await syncToCloud();
 
       const tgMessage = [
         `<b>ĐƠN HÀNG MỚI TỪ CTV #${newOrder.id}</b>`,
         `• CTV đặt: <b>${newOrder.ctvName}</b> (${currentUser.phone || currentUser.username})`,
         `• Sản phẩm: <b>${newOrder.productName}</b>`,
-        `• Kích thước: <b>${size}</b> | Số lượng: <b>${qty}</b>`,
-        `• Tổng COD: <b>${fmtMoney(totalCod)}</b> | Lãi Admin: <b>${fmtMoney(totalAdminProfit)}</b> | HH CTV: <b>${fmtMoney(totalCtvComm)}</b>`,
+        `• Size: <b>${size}</b> | Màu: <b>${color}</b> | SL: <b>${qty}</b>`,
+        `• Tổng COD: <b>${fmtMoney(totalCod)}</b> | Lãi Admin: <b>${fmtMoney(totalAdminProfit)}</b> | HH CTV (chờ duyệt): <b>${fmtMoney(totalCtvComm)}</b>`,
         `• Khách nhận: <b>${customerName}</b>`,
         `• SĐT khách: <b>${customerPhone}</b>`,
         `• Địa chỉ giao: <b>${customerAddress}</b>`
@@ -941,12 +1051,12 @@
     }
 
     // ==========================================
-    // 8. ORDERS & WALLET VIEWS
+    // 8. ORDERS & CLEAR WALLET / BANK WITHDRAWAL
     // ==========================================
     const statusMap = {
-      pending: { label: "Chờ xử lý", cls: "bg-amber-100 text-amber-700" },
+      pending: { label: "Chờ sàn duyệt", cls: "bg-amber-100 text-amber-700" },
       shipping: { label: "Đang giao", cls: "bg-indigo-100 text-indigo-700" },
-      completed: { label: "Giao thành công", cls: "bg-emerald-100 text-emerald-700" },
+      completed: { label: "Đã duyệt thành công", cls: "bg-emerald-100 text-emerald-700" },
       cancelled: { label: "Hoàn / Hủy", cls: "bg-red-100 text-red-700" }
     };
 
@@ -972,7 +1082,8 @@
                     <span class="font-extrabold text-xs text-slate-900">#${o.id} • ${o.createdAt}</span>
                     <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${st.cls}">${st.label}</span>
                   </div>
-                  <p class="font-bold text-xs text-slate-800">${o.productName} <span class="text-indigo-600">(${o.size || 'Chuẩn'} • SL: ${o.qty || 1})</span></p>
+                  <p class="font-bold text-xs text-slate-800">${o.productName}</p>
+                  <p class="text-[11px] font-semibold text-indigo-600">Size: ${o.size || 'Chuẩn'} • Màu: ${o.color || 'Mặc định'} • SL: ${o.qty || 1}</p>
                   <div class="bg-slate-50 p-2.5 rounded-xl text-[11px] text-slate-600 space-y-0.5">
                     <p><b>Khách nhận:</b> ${o.customerName} — ${o.customerPhone}</p>
                     <p><b>Địa chỉ:</b> ${o.customerAddress}</p>
@@ -980,7 +1091,9 @@
                   </div>
                   <div class="flex items-center justify-between pt-1 text-xs">
                     <span>Thu COD: <b class="text-slate-900">${fmtMoney(o.codAmount)}</b></span>
-                    <span class="text-emerald-600 font-extrabold">Hoa hồng: +${fmtMoney(o.ctvCommission)}</span>
+                    <span class="${o.status === 'completed' ? 'text-emerald-600' : 'text-amber-600'} font-extrabold">
+                      HH: +${fmtMoney(o.ctvCommission)} ${o.status === 'completed' ? '(Đã về ví)' : '(Chờ duyệt)'}
+                    </span>
                   </div>
                 </div>
               `;
@@ -990,30 +1103,75 @@
       `;
     }
 
+    function formatBankSummary(u) {
+      if (u.bankName || u.bankAccount || u.bankHolder) {
+        return `${u.bankName || 'Ngân hàng'} - ${u.bankAccount || ''} - ${(u.bankHolder || '').toUpperCase()}`.replace(/^- | -$/g, "");
+      }
+      return u.bankInfo || "";
+    }
+
     function renderWallet() {
-      if (!currentUser) return renderAuthPrompt("Quản lý số dư hoa hồng & rút tiền về ngân hàng");
+      if (!currentUser) return renderAuthPrompt("Quản lý số dư hoa hồng & tài khoản rút tiền");
+      const myOrders = state.orders.filter(o => o.ctvId === currentUser.id);
+      const pendingComm = myOrders
+        .filter(o => o.status === "pending" || o.status === "shipping")
+        .reduce((sum, o) => sum + Number(o.ctvCommission || 0), 0);
       const myWithdrawals = state.withdrawals.filter(w => w.ctvId === currentUser.id);
+      const savedBank = formatBankSummary(currentUser);
+
       return `
-        <div class="brand-gradient rounded-2xl p-4 text-white shadow-lg shadow-indigo-500/20">
-          <p class="text-xs text-indigo-100 font-medium">Số dư hoa hồng khả dụng</p>
-          <p class="text-2xl font-extrabold mt-1">${fmtMoney(currentUser.balance)}</p>
-          <div class="mt-3 pt-3 border-t border-white/20 flex items-center justify-between text-xs">
-            <span>Tài khoản: <b>${currentUser.name}</b></span>
-            <button onclick="openWithdrawModal()" class="px-3.5 py-1.5 rounded-xl bg-white text-indigo-600 font-extrabold shadow-xs">
-              Rút Tiền Ngay
+        <div class="brand-gradient rounded-2xl p-4 text-white shadow-lg shadow-indigo-500/20 space-y-3">
+          <div>
+            <p class="text-xs text-indigo-100 font-medium">Số dư hoa hồng khả dụng (Đã duyệt)</p>
+            <p class="text-2xl font-extrabold mt-0.5">${fmtMoney(currentUser.balance)}</p>
+          </div>
+          <div class="bg-white/15 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+            <span class="text-indigo-100">Hoa hồng chờ sàn duyệt:</span>
+            <b class="text-amber-200">+${fmtMoney(pendingComm)}</b>
+          </div>
+          <div class="pt-1 flex items-center justify-between text-xs">
+            <span>CTV: <b>${currentUser.name}</b></span>
+            <button onclick="openWithdrawModal()" class="px-4 py-2 rounded-xl bg-white text-indigo-600 font-extrabold shadow-xs hover:bg-indigo-50 transition">
+              Rút Tiền Về Ngân Hàng
             </button>
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 space-y-2.5">
-          <h3 class="font-extrabold text-sm">Lịch Sử Rút Tiền</h3>
+        <!-- CLEAR BANK ACCOUNT CARD -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 card-shadow space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-xs uppercase text-slate-700 flex items-center gap-1.5">
+              <i data-lucide="landmark" class="w-4 h-4 text-indigo-600"></i> Tài Khoản Ngân Hàng Rút Tiền
+            </h3>
+            <button onclick="openBankEditModal()" class="text-xs font-bold text-indigo-600 hover:underline">
+              ${savedBank ? 'Chỉnh sửa' : '+ Thêm tài khoản'}
+            </button>
+          </div>
+          ${savedBank ? `
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 text-xs space-y-1">
+              <p><b>Ngân hàng:</b> ${currentUser.bankName || 'Đã cập nhật'}</p>
+              <p><b>Số tài khoản:</b> <span class="font-mono font-bold text-slate-900">${currentUser.bankAccount || ''}</span></p>
+              <p><b>Chủ tài khoản:</b> <span class="font-bold uppercase">${currentUser.bankHolder || ''}</span></p>
+            </div>
+          ` : `
+            <div class="bg-amber-50/80 border border-amber-200/70 rounded-xl p-3 text-xs text-amber-800 flex items-center justify-between">
+              <span>Bạn chưa cài đặt tài khoản ngân hàng nhận tiền.</span>
+              <button onclick="openBankEditModal()" class="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-bold text-[11px] shrink-0 ml-2">Cài ngay</button>
+            </div>
+          `}
+        </div>
+
+        <!-- WITHDRAWAL HISTORY -->
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 card-shadow space-y-2.5">
+          <h3 class="font-extrabold text-xs uppercase text-slate-700">Lịch Sử Rút Tiền</h3>
           ${myWithdrawals.length === 0 ? `<p class="text-xs text-slate-400 py-4 text-center">Bạn chưa tạo lệnh rút tiền nào.</p>` : myWithdrawals.map(w => `
-            <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 text-xs">
+            <div class="flex items-center justify-between py-2.5 border-b border-slate-100 last:border-0 text-xs">
               <div>
-                <p class="font-bold text-slate-800">${fmtMoney(w.amount)}</p>
-                <p class="text-[11px] text-slate-500">${w.bankInfo} • ${w.createdAt}</p>
+                <p class="font-extrabold text-slate-900">${fmtMoney(w.amount)}</p>
+                <p class="text-[11px] text-slate-600">${w.bankInfo}</p>
+                <p class="text-[10px] text-slate-400">${w.createdAt}</p>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${w.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : w.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}">
+              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${w.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : w.status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}">
                 ${w.status === 'approved' ? 'Đã chuyển' : w.status === 'rejected' ? 'Từ chối' : 'Chờ duyệt'}
               </span>
             </div>
@@ -1022,23 +1180,67 @@
       `;
     }
 
+    function openBankEditModal() {
+      openModal(`
+        <form onsubmit="saveBankAccount(event)" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-base">Cài Đặt Tài Khoản Rút Tiền</h3>
+            <button type="button" onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Tên Ngân Hàng / Ví *</label>
+            <input required id="bk-name" value="${currentUser.bankName || ''}" placeholder="VD: MB Bank, Vietcombank, Techcombank..." class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Số Tài Khoản *</label>
+            <input required id="bk-acc" value="${currentUser.bankAccount || ''}" placeholder="Nhập chính xác số tài khoản" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-700">Tên Chủ Tài Khoản (Không dấu) *</label>
+            <input required id="bk-holder" value="${currentUser.bankHolder || ''}" placeholder="VD: NGUYEN VAN A" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs uppercase" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs">Lưu Tài Khoản Ngân Hàng</button>
+        </form>
+      `);
+    }
+
+    async function saveBankAccount(e) {
+      e.preventDefault();
+      const u = state.users.find(x => x.id === currentUser.id);
+      if (!u) return;
+      u.bankName = document.getElementById("bk-name").value.trim();
+      u.bankAccount = document.getElementById("bk-acc").value.trim();
+      u.bankHolder = document.getElementById("bk-holder").value.trim().toUpperCase();
+      u.bankInfo = `${u.bankName} - ${u.bankAccount} - ${u.bankHolder}`;
+      await syncToCloud();
+      closeModal();
+      showToast("Đã lưu tài khoản ngân hàng rút tiền!");
+      render();
+    }
+
     function openWithdrawModal() {
+      const bankSummary = formatBankSummary(currentUser);
+      if (!bankSummary) {
+        showToast("Vui lòng thêm tài khoản ngân hàng trước khi rút tiền!");
+        openBankEditModal();
+        return;
+      }
       openModal(`
         <form onsubmit="submitWithdraw(event)" class="space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-base">Yêu Cầu Rút Hoa Hồng</h3>
             <button type="button" onclick="closeModal()" class="p-1.5 rounded-full bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
           </div>
-          <p class="text-xs text-slate-500">Số dư hiện tại: <b class="text-indigo-600">${fmtMoney(currentUser.balance)}</b> (Tối thiểu 50.000đ)</p>
-          <div>
-            <label class="text-xs font-bold">Số tiền muốn rút *</label>
-            <input required id="wd-amount" type="number" min="50000" max="${currentUser.balance}" placeholder="VD: 100000" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+          <p class="text-xs text-slate-500">Số dư khả dụng: <b class="text-indigo-600">${fmtMoney(currentUser.balance)}</b> (Tối thiểu 50.000đ)</p>
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs">
+            <p class="text-[11px] text-slate-500">Nhận tiền qua tài khoản:</p>
+            <p class="font-bold text-slate-900 mt-0.5">${bankSummary}</p>
           </div>
           <div>
-            <label class="text-xs font-bold">Thông tin Ngân hàng nhận tiền *</label>
-            <input required id="wd-bank" value="${currentUser.bankInfo || ''}" placeholder="Tên ngân hàng - Số tài khoản - Chủ tài khoản" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            <label class="text-xs font-bold">Số tiền muốn rút (đ) *</label>
+            <input required id="wd-amount" type="number" min="50000" max="${currentUser.balance}" placeholder="VD: 100000" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-bold" />
           </div>
-          <button type="submit" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs">Gửi Lệnh Rút Tiền</button>
+          <button type="submit" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs">Xác Nhận Gửi Lệnh Rút Tiền</button>
         </form>
       `);
     }
@@ -1046,11 +1248,10 @@
     async function submitWithdraw(e) {
       e.preventDefault();
       const amount = Number(document.getElementById("wd-amount").value);
-      const bankInfo = document.getElementById("wd-bank").value.trim();
+      const bankInfo = formatBankSummary(currentUser);
       if (amount < 50000 || amount > currentUser.balance) return showToast("Số tiền rút không hợp lệ!");
       const userObj = state.users.find(u => u.id === currentUser.id);
       userObj.balance -= amount;
-      userObj.bankInfo = bankInfo;
       const wd = {
         id: "WD" + Math.floor(1000 + Math.random() * 9000),
         ctvId: currentUser.id,
@@ -1062,18 +1263,20 @@
       };
       state.withdrawals.unshift(wd);
       await syncToCloud();
-      sendTelegramAlert(`<b>YÊU CẦU RÚT TIỀN #${wd.id}</b>\nCTV: ${wd.ctvName}\nSố tiền: ${fmtMoney(wd.amount)}\nNgân hàng: ${wd.bankInfo}`);
+      sendTelegramAlert(`<b>YÊU CẦU RÚT TIỀN #${wd.id}</b>\nCTV: ${wd.ctvName}\nSố tiền: ${fmtMoney(wd.amount)}\nTài khoản nhận: ${wd.bankInfo}`);
       closeModal();
-      showToast("Đã gửi yêu cầu rút tiền! Admin sẽ duyệt sớm.");
+      showToast("Đã gửi lệnh rút tiền! Admin sẽ duyệt chuyển sớm.");
       render();
     }
 
     // ==========================================
-    // 9. CLEAN LOGIN / REGISTER
+    // 9. CLEAN LOGIN / REGISTER WITH REFERRAL TRACKING
     // ==========================================
     function renderAuthPrompt(subtitle) {
       const defAvt = state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG;
       const logoImg = state.settings.logoImage || DEFAULT_BRAND_IMG;
+      const savedRef = localStorage.getItem("vietanh_ref_code") || "";
+
       return `
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 card-shadow space-y-4">
           <div class="text-center space-y-1">
@@ -1125,6 +1328,10 @@
               <label class="text-xs font-bold text-slate-700">Mật khẩu *</label>
               <input required id="reg-pass" type="password" placeholder="Tạo mật khẩu đăng nhập" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
             </div>
+            <div>
+              <label class="text-xs font-bold text-slate-700">Mã người giới thiệu (Ref - nếu có)</label>
+              <input id="reg-ref" value="${savedRef}" placeholder="Nhập tên đăng nhập người mời (không bắt buộc)" class="w-full mt-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs" />
+            </div>
             <button type="submit" class="w-full py-3 rounded-xl brand-gradient text-white font-extrabold text-xs shadow-md">
               Tạo Tài Khoản CTV Miễn Phí
             </button>
@@ -1161,7 +1368,18 @@
       const phone = document.getElementById("reg-phone").value.trim();
       const username = document.getElementById("reg-user").value.trim().toLowerCase();
       const password = document.getElementById("reg-pass").value.trim();
+      const refInput = (document.getElementById("reg-ref")?.value || "").trim().toLowerCase();
+
       if (state.users.some(x => x.username === username)) return showToast("Tên đăng nhập đã tồn tại!");
+
+      const referrer = refInput ? state.users.find(x => x.username === refInput && x.username !== username) : null;
+      const refBonus = Number(state.settings.refBonusAmount || 10000);
+
+      if (referrer && refBonus > 0) {
+        referrer.balance = Number(referrer.balance || 0) + refBonus;
+        referrer.refEarnings = Number(referrer.refEarnings || 0) + refBonus;
+      }
+
       const newUser = {
         id: "u_" + Date.now(),
         username,
@@ -1171,14 +1389,21 @@
         role: "ctv",
         balance: 0,
         locked: false,
+        bankName: "",
+        bankAccount: "",
+        bankHolder: "",
         bankInfo: "",
+        refBy: referrer ? referrer.username : "",
+        refEarnings: 0,
         avatar: state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG
       };
       state.users.push(newUser);
       currentUser = newUser;
       localStorage.setItem("vietanh_current_user", JSON.stringify(currentUser));
+      localStorage.removeItem("vietanh_ref_code");
       await syncToCloud();
-      sendTelegramAlert(`<b>CTV MỚI ĐĂNG KÝ</b>\nHọ tên: ${name}\nSĐT: ${phone}\nUser: ${username}`);
+
+      sendTelegramAlert(`<b>CTV MỚI ĐĂNG KÝ</b>\nHọ tên: ${name}\nSĐT: ${phone}\nUser: ${username}${referrer ? `\nNgười giới thiệu (Ref): <b>${referrer.username}</b> (+${fmtMoney(refBonus)})` : ""}`);
       applyHeaderBranding();
       showToast("Đăng ký CTV thành công!");
       render();
@@ -1193,12 +1418,21 @@
     }
 
     // ==========================================
-    // 10. ACCOUNT VIEW & FULL-CONTROL ADMIN PANEL
+    // 10. ACCOUNT VIEW (WITH REFERRAL TOOL) & ADMIN CENTER
     // ==========================================
+    function getReferralLinkForUser(user) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?ref=${encodeURIComponent(user.username)}`;
+    }
+
     function renderAccount() {
       if (!currentUser) return renderAuthPrompt("Đăng nhập hoặc đăng ký tài khoản CTV 0 đồng");
       if (currentUser.role === "admin") return renderAdminCenter();
+
       const userAvt = currentUser.avatar || state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG;
+      const refLink = getReferralLinkForUser(currentUser);
+      const myRefs = state.users.filter(u => u.refBy === currentUser.username);
+      const refBonus = Number(state.settings.refBonusAmount || 10000);
 
       return `
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow space-y-3">
@@ -1208,30 +1442,68 @@
               <div>
                 <h2 class="font-extrabold text-sm text-slate-900">${currentUser.name}</h2>
                 <p class="text-xs text-slate-500">@${currentUser.username} • ${currentUser.phone}</p>
+                ${currentUser.refBy ? `<p class="text-[10px] text-indigo-600 font-semibold">Được giới thiệu bởi: @${currentUser.refBy}</p>` : ''}
               </div>
             </div>
             <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-red-50 text-red-600 text-xs font-bold">Đăng xuất</button>
           </div>
           <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 text-center">
             <div class="bg-slate-50 p-2.5 rounded-xl">
-              <p class="text-[11px] text-slate-500">Số dư hoa hồng</p>
+              <p class="text-[11px] text-slate-500">Số dư khả dụng</p>
               <p class="font-extrabold text-sm text-emerald-600">${fmtMoney(currentUser.balance)}</p>
             </div>
             <div class="bg-slate-50 p-2.5 rounded-xl">
-              <p class="text-[11px] text-slate-500">Đơn đã chốt</p>
+              <p class="text-[11px] text-slate-500">Đơn hàng đã tạo</p>
               <p class="font-extrabold text-sm text-slate-900">${state.orders.filter(o => o.ctvId === currentUser.id).length} đơn</p>
             </div>
           </div>
-          <div class="space-y-2 pt-1">
-            <a href="${state.settings.groupLink}" target="_blank" class="w-full py-2.5 px-3 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-between">
-              <span>Tham gia Nhóm Trao Đổi CTV</span>
-              <i data-lucide="external-link" class="w-4 h-4"></i>
-            </a>
-            <button onclick="openSupportModal()" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-between">
-              <span>Liên hệ Admin Hỗ Trợ</span>
-              <i data-lucide="headset" class="w-4 h-4"></i>
-            </button>
+        </div>
+
+        <!-- TUYỂN REF (CTV GIỚI THIỆU CTV) -->
+        <div class="brand-soft rounded-2xl p-4 border border-indigo-200/80 card-shadow space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-xs uppercase text-indigo-900 flex items-center gap-1.5">
+              <i data-lucide="user-plus" class="w-4 h-4 text-indigo-600"></i> Tuyển CTV (Hệ Thống Ref)
+            </h3>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">+${fmtMoney(refBonus)} / Ref</span>
           </div>
+          <p class="text-[11px] text-slate-600">Chia sẻ mã hoặc link giới thiệu bên dưới để tuyển thêm CTV mới và nhận thưởng khi có thành viên đăng ký:</p>
+
+          <div class="bg-white rounded-xl p-2.5 border border-indigo-100 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500">Mã Ref của bạn:</span>
+              <div class="flex items-center gap-2">
+                <b class="font-mono text-indigo-700">${currentUser.username}</b>
+                <button onclick="copyText('${currentUser.username}', 'Đã copy mã giới thiệu!')" class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-600 text-[10px] font-bold">Copy mã</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1 border-t border-slate-100">
+              <input readonly value="${refLink}" class="flex-1 bg-slate-50 rounded-lg px-2.5 py-1.5 text-[11px] text-slate-600 border border-slate-200" />
+              <button onclick="copyText('${refLink}', 'Đã copy link tuyển CTV!')" class="px-3 py-1.5 rounded-lg brand-gradient text-white text-[11px] font-bold shrink-0">Copy Link</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-center text-xs">
+            <div class="bg-white/90 rounded-xl p-2 border border-indigo-100">
+              <span class="text-[10px] text-slate-500 block">CTV đã tuyển (F1)</span>
+              <b class="text-indigo-700 font-extrabold">${myRefs.length} người</b>
+            </div>
+            <div class="bg-white/90 rounded-xl p-2 border border-indigo-100">
+              <span class="text-[10px] text-slate-500 block">Hoa hồng tuyển Ref</span>
+              <b class="text-emerald-600 font-extrabold">+${fmtMoney(currentUser.refEarnings || 0)}</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 card-shadow space-y-2">
+          <a href="${state.settings.groupLink}" target="_blank" class="w-full py-2.5 px-3 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-between">
+            <span>Tham gia Nhóm Trao Đổi CTV</span>
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+          </a>
+          <button onclick="openSupportModal()" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-between">
+            <span>Liên hệ Admin Hỗ Trợ</span>
+            <i data-lucide="headset" class="w-4 h-4"></i>
+          </button>
         </div>
       `;
     }
@@ -1301,7 +1573,7 @@
           </div>
 
           <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 card-shadow space-y-2">
-            <h3 class="font-extrabold text-xs uppercase text-slate-700">Danh Sách Thành Viên CTV</h3>
+            <h3 class="font-extrabold text-xs uppercase text-slate-700">Danh Sách Thành Viên CTV & Ref</h3>
             ${state.users.filter(u => u.role === "ctv").map(u => `
               <div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 text-xs">
                 <div class="flex items-center gap-2">
@@ -1309,6 +1581,7 @@
                   <div>
                     <p class="font-bold">${u.name} <span class="text-slate-400">(@${u.username})</span></p>
                     <p class="text-[11px] text-emerald-600 font-bold">Ví: ${fmtMoney(u.balance)} • ${u.phone}</p>
+                    ${u.refBy ? `<p class="text-[10px] text-indigo-600">Ref bởi: @${u.refBy}</p>` : ''}
                   </div>
                 </div>
                 <div class="flex gap-1">
@@ -1328,7 +1601,6 @@
       `;
     }
 
-    // ĐĂNG & SỬA SẢN PHẨM: TẢI ẢNH + THÔNG TIN ĐƠN GIÁ (TỰ TÍNH CHÊNH LỆCH & TIỀN CTV) + KÍCH THƯỚC + SỐ LƯỢNG SP + TỰ SINH BÀI VIẾT
     function renderAdminProducts() {
       const ep = editingProductId ? state.products.find(p => p.id === editingProductId) : null;
       const previewImgs = tempProductImages.length ? tempProductImages : (ep ? ep.images : []);
@@ -1344,7 +1616,7 @@
             <input required id="p-name" value="${ep ? ep.name : ''}" oninput="autoFillProductPost(false)" placeholder="VD: Áo khoác bomber kaki 2 lớp..." class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-xs font-bold">Danh mục</label>
               <select id="p-cat" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs bg-white">
@@ -1352,16 +1624,22 @@
               </select>
             </div>
             <div>
-              <label class="text-xs font-bold">Kích thước *</label>
-              <input required id="p-sizes" value="${ep ? (ep.sizes || '') : 'S, M, L, XL'}" oninput="autoFillProductPost(false)" placeholder="S, M, L, XL..." class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs" />
-            </div>
-            <div>
               <label class="text-xs font-bold">Số lượng SP *</label>
               <input required id="p-stock" type="number" min="1" value="${ep ? (ep.stock ?? 50) : 50}" oninput="autoFillProductPost(false)" class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
             </div>
           </div>
 
-          <!-- THÔNG TIN ĐƠN GIÁ: TỰ TÍNH GIÁ CHÊNH LỆCH ADMIN & TIỀN CTV ĂN ĐƯỢC -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs font-bold">Kích thước *</label>
+              <input required id="p-sizes" value="${ep ? (ep.sizes || '') : 'S, M, L, XL'}" oninput="autoFillProductPost(false)" placeholder="S, M, L, XL..." class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs" />
+            </div>
+            <div>
+              <label class="text-xs font-bold">Màu sắc *</label>
+              <input required id="p-colors" value="${ep ? (ep.colors || '') : 'Đen, Trắng, Kem'}" oninput="autoFillProductPost(false)" placeholder="Đen, Trắng, Kem..." class="w-full mt-1 px-2.5 py-2 rounded-xl border border-slate-200 text-xs" />
+            </div>
+          </div>
+
           <div class="brand-soft border border-indigo-200/80 rounded-2xl p-3 space-y-2.5">
             <p class="text-xs font-extrabold text-indigo-900 flex items-center gap-1">
               <i data-lucide="calculator" class="w-3.5 h-3.5"></i> Thông Tin Đơn Giá (Tự Tính Chênh Lệch & Tiền CTV)
@@ -1395,7 +1673,6 @@
             </div>
           </div>
 
-          <!-- TẢI ẢNH SẢN PHẨM (TỪ MÁY HOẶC LINK ẢNH HTML) -->
           <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/80 space-y-2">
             <label class="text-xs font-bold block text-slate-800">Tải ảnh sản phẩm (Chọn từ máy hoặc dán link ảnh HTML)</label>
             <div class="flex gap-1.5">
@@ -1413,7 +1690,6 @@
             </div>
           </div>
 
-          <!-- TỰ ĐỘNG SINH BÀI VIẾT CHO CTV COPY -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
               <label class="text-xs font-bold">Bài viết tự sinh cho CTV copy đăng bán</label>
@@ -1421,7 +1697,7 @@
                 Tự động sinh bài
               </button>
             </div>
-            <textarea id="p-post" rows="4" placeholder="Hệ thống tự sinh bài viết theo tên, giá, kích thước, số lượng & ảnh — hoặc bạn có thể sửa lại tùy ý..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${ep ? getAutoPostText(ep) : ''}</textarea>
+            <textarea id="p-post" rows="4" placeholder="Hệ thống tự sinh bài viết theo tên, giá, kích thước, màu sắc, số lượng & ảnh..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">${ep ? getAutoPostText(ep) : ''}</textarea>
           </div>
 
           <div>
@@ -1441,7 +1717,7 @@
               <img src="${p.images[0] || ''}" class="w-12 h-12 rounded-lg object-cover shrink-0" />
               <div class="min-w-0 flex-1">
                 <p class="font-bold text-xs truncate">${p.name}</p>
-                <p class="text-[10px] text-slate-500">Size: <b>${p.sizes || 'Chuẩn'}</b> • SL: <b>${p.stock ?? 0}</b></p>
+                <p class="text-[10px] text-slate-500">Size: <b>${p.sizes || 'Chuẩn'}</b> • Màu: <b>${p.colors || 'Đủ màu'}</b> • SL: <b>${p.stock ?? 0}</b></p>
                 <p class="text-[11px] text-slate-500">Giá: <b>${fmtMoney(p.platformPrice)}</b> | Admin: <b class="text-indigo-600">+${fmtMoney(p.adminProfit)}</b> | CTV: <b class="text-emerald-600">+${fmtMoney(p.ctvCommission)}</b></p>
               </div>
               <div class="flex flex-col gap-1">
@@ -1519,6 +1795,7 @@
       const name = document.getElementById("p-name").value.trim();
       const category = document.getElementById("p-cat").value;
       const sizes = document.getElementById("p-sizes").value.trim();
+      const colors = document.getElementById("p-colors").value.trim();
       const stock = Math.max(0, Number(document.getElementById("p-stock").value || 0));
       const platformPrice = Number(document.getElementById("p-price").value);
       const platformProfit = Number(document.getElementById("p-profit").value);
@@ -1533,19 +1810,19 @@
 
       let postContent = document.getElementById("p-post").value.trim();
       if (!postContent) {
-        postContent = generatePostFromFields(name, platformPrice, sizes, stock, imgs.length > 0);
+        postContent = generatePostFromFields(name, platformPrice, sizes, colors, stock, imgs.length > 0);
       }
 
       if (editingProductId) {
         const idx = state.products.findIndex(p => p.id === editingProductId);
         if (idx > -1) {
-          state.products[idx] = { ...state.products[idx], name, category, sizes, stock, platformPrice, platformProfit, adminSharePercent, adminProfit, ctvCommission, postContent, sourceLink, images: imgs };
+          state.products[idx] = { ...state.products[idx], name, category, sizes, colors, stock, platformPrice, platformProfit, adminSharePercent, adminProfit, ctvCommission, postContent, sourceLink, images: imgs };
         }
         editingProductId = null;
       } else {
         state.products.unshift({
           id: "sp_" + Date.now(),
-          name, category, sizes, stock, platformPrice, platformProfit, adminSharePercent, adminProfit, ctvCommission, postContent, sourceLink,
+          name, category, sizes, colors, stock, platformPrice, platformProfit, adminSharePercent, adminProfit, ctvCommission, postContent, sourceLink,
           images: imgs, active: true, sold: 0
         });
       }
@@ -1573,20 +1850,21 @@
                 <span class="font-extrabold">#${o.id} • CTV: ${o.ctvName}</span>
                 <span class="text-[11px] text-slate-400">${o.createdAt}</span>
               </div>
-              <p class="font-bold text-slate-900">${o.productName} (${o.size || 'Chuẩn'} • SL: ${o.qty || 1})</p>
+              <p class="font-bold text-slate-900">${o.productName}</p>
+              <p class="text-[11px] font-semibold text-indigo-600">Size: ${o.size || 'Chuẩn'} • Màu: ${o.color || 'Mặc định'} • SL: ${o.qty || 1}</p>
               <div class="bg-slate-50 p-2 rounded-xl text-[11px] space-y-0.5">
                 <p><b>Khách:</b> ${o.customerName} - ${o.customerPhone}</p>
                 <p><b>Đ/c:</b> ${o.customerAddress}</p>
                 <p>COD: <b>${fmtMoney(o.codAmount)}</b> | Admin lãi: <b class="text-indigo-600">${fmtMoney(o.adminProfit)}</b> | CTV: <b class="text-emerald-600">${fmtMoney(o.ctvCommission)}</b></p>
               </div>
               <div class="flex items-center gap-2 pt-1">
-                <button onclick="copyText('${o.customerName} - ${o.customerPhone} - ${o.customerAddress} - SP: ${o.productName} (${o.size || 'Chuẩn'}, SL: ${o.qty || 1}) - COD: ${o.codAmount}', 'Đã copy thông tin đẩy đơn!')" class="px-2.5 py-2 rounded-xl bg-slate-100 font-bold text-[11px] shrink-0">
+                <button onclick="copyText('${o.customerName} - ${o.customerPhone} - ${o.customerAddress} - SP: ${o.productName} (Size: ${o.size || 'Chuẩn'}, Màu: ${o.color || 'Mặc định'}, SL: ${o.qty || 1}) - COD: ${o.codAmount}', 'Đã copy thông tin đẩy đơn!')" class="px-2.5 py-2 rounded-xl bg-slate-100 font-bold text-[11px] shrink-0">
                   Copy Đơn
                 </button>
                 <select onchange="updateOrderStatus('${o.id}', this.value)" class="w-full py-2 px-2.5 rounded-xl border border-slate-200 font-bold text-xs bg-white">
                   <option value="pending" ${o.status==='pending'?'selected':''}>Chờ xử lý</option>
                   <option value="shipping" ${o.status==='shipping'?'selected':''}>Đang giao hàng</option>
-                  <option value="completed" ${o.status==='completed'?'selected':''}>Giao thành công (+Hoa hồng CTV)</option>
+                  <option value="completed" ${o.status==='completed'?'selected':''}>Duyệt thành công (+Hoa hồng CTV)</option>
                   <option value="cancelled" ${o.status==='cancelled'?'selected':''}>Hoàn / Hủy đơn</option>
                 </select>
               </div>
@@ -1607,7 +1885,7 @@
         if (ctv) ctv.balance = Number(ctv.balance || 0) + Number(ord.ctvCommission || 0);
         const prod = state.products.find(p => p.id === ord.productId);
         if (prod) prod.sold = Number(prod.sold || 0) + Number(ord.qty || 1);
-        showToast(`Đã duyệt thành công & cộng ${fmtMoney(ord.ctvCommission)} cho CTV!`);
+        showToast(`Đã duyệt thành công & cộng ${fmtMoney(ord.ctvCommission)} vào ví CTV!`);
       } else {
         showToast("Đã cập nhật trạng thái đơn hàng.");
       }
@@ -1655,7 +1933,11 @@
           </div>
 
           <div class="bg-white rounded-2xl p-3.5 border border-slate-200/70 card-shadow space-y-2.5">
-            <h3 class="font-extrabold text-xs uppercase text-violet-600">6. Chatbot, Ảnh Đại Diện CTV & Bot Telegram</h3>
+            <h3 class="font-extrabold text-xs uppercase text-violet-600">6. Tuyển Ref, Chatbot & Bot Telegram</h3>
+            <div>
+              <label class="text-xs font-bold">Tiền thưởng tuyển 1 CTV mới (đ)</label>
+              <input id="set-ref-bonus" type="number" value="${s.refBonusAmount ?? 10000}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold" />
+            </div>
             <div>
               <label class="text-xs font-bold">Link Ảnh Đại Diện Chatbot</label>
               <input id="set-bot-avatar" value="${s.botAvatar || DEFAULT_BRAND_IMG}" class="w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 text-xs" />
@@ -1741,6 +2023,7 @@
       s.bannerDesc = document.getElementById("set-bdesc").value.trim();
       const bUrl = document.getElementById("set-bimg-url").value.trim();
       if (bUrl) s.bannerImage = bUrl;
+      s.refBonusAmount = Math.max(0, Number(document.getElementById("set-ref-bonus").value || 0));
       s.botAvatar = document.getElementById("set-bot-avatar").value.trim() || DEFAULT_BRAND_IMG;
       s.defaultCtvAvatar = document.getElementById("set-ctv-avatar").value.trim() || DEFAULT_BRAND_IMG;
       s.botWelcome = document.getElementById("set-bot-welcome").value.trim();

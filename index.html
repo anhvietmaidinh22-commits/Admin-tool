@@ -176,8 +176,8 @@
     const DEFAULT_SUPABASE_URL = "https://bwepqpeyhfxynzwgfmvy.supabase.co";
     const DEFAULT_SUPABASE_KEY = "sb_publishable_OBzO0_uh7KINBaDF_uy3fw_gMIfvwyt";
     const DEFAULT_BRAND_IMG = "https://i.ibb.co/yc5PbqgN/1796118799117.png";
-    const STORAGE_KEY = "vietanh_shop_v28_state";
-    const SESSION_UID_KEY = "vietanh_session_uid_v28";
+    const STORAGE_KEY = "vietanh_shop_v29_state";
+    const SESSION_UID_KEY = "vietanh_session_uid_v29";
 
     const VN_BANKS = [
       "MB Bank", "Vietcombank", "Techcombank", "BIDV", "VietinBank",
@@ -217,10 +217,44 @@
       return code;
     }
 
+    function readWindowSessionBackup() {
+      try {
+        if (!window.name) return "";
+        const parsed = JSON.parse(window.name);
+        return parsed && parsed.sessionUserId ? String(parsed.sessionUserId) : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function writeWindowSessionBackup(uid) {
+      try {
+        let obj = {};
+        if (window.name) {
+          try { obj = JSON.parse(window.name) || {}; } catch (e) { obj = {}; }
+        }
+        if (uid) obj.sessionUserId = uid;
+        else delete obj.sessionUserId;
+        window.name = JSON.stringify(obj);
+      } catch (e) {}
+    }
+
+    function readStoredSessionId() {
+      try {
+        const fromLocal = localStorage.getItem(SESSION_UID_KEY);
+        if (fromLocal) return fromLocal;
+      } catch (e) {}
+      try {
+        const fromSession = sessionStorage.getItem(SESSION_UID_KEY);
+        if (fromSession) return fromSession;
+      } catch (e) {}
+      return readWindowSessionBackup();
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
     const incomingRefParam = (urlParams.get("ref") || "").trim().toUpperCase();
     if (incomingRefParam) {
-      sessionStorage.setItem("vietanh_incoming_ref", incomingRefParam);
+      try { sessionStorage.setItem("vietanh_incoming_ref", incomingRefParam); } catch (e) {}
     }
 
     const defaultState = {
@@ -279,7 +313,9 @@
           postContent: "ÁO THUN FORM RỘNG COTTON 250GSM HOT TREND\n- Đơn giá bán: 149.000đ\n- Ghi chú sản phẩm: Chất liệu cotton 250gsm dày dặn, thoáng mát, đường may kỹ.\n- Size: S, M, L, XL | Màu: Đen, Trắng, Kem, Nâu\n- Để lại Size + Màu + SĐT + Địa chỉ để em lên đơn ngay nhé!",
           images: [
             "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80",
-            "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=80"
+            "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?w=600&q=80",
+            "https://images.unsplash.com/photo-1562157873-818bc0726f68?w=600&q=80",
+            "https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=600&q=80"
           ],
           active: true,
           sold: 148
@@ -291,9 +327,10 @@
 
     let state = (() => {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState;
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        return parsed && parsed.users && parsed.products ? parsed : JSON.parse(JSON.stringify(defaultState));
       } catch (e) {
-        return defaultState;
+        return JSON.parse(JSON.stringify(defaultState));
       }
     })();
     if (!Array.isArray(state.settings?.popupItems)) state.settings.popupItems = [];
@@ -302,7 +339,7 @@
     if (!Array.isArray(state.orders)) state.orders = [];
     if (!Array.isArray(state.withdrawals)) state.withdrawals = [];
 
-    let sessionUserId = localStorage.getItem(SESSION_UID_KEY) || sessionStorage.getItem(SESSION_UID_KEY) || "";
+    let sessionUserId = readStoredSessionId();
     let activeTab = "home";
     let selectedCategory = "Tất cả";
     let searchQuery = "";
@@ -319,7 +356,7 @@
     let memberSearchQuery = "";
     let memberRoleFilter = "all";
 
-    let orderDraft = { productId: null, size: "", color: "", qty: 1 };
+    let orderDraft = { productId: null, size: "", color: "", colorIndex: 0, qty: 1 };
 
     let generatedBannerDataUrl = "";
     let customFrameDataUrl = "";
@@ -345,8 +382,9 @@
     }
 
     function getCurrentUser() {
-      if (!sessionUserId) return null;
-      return state.users.find(u => u.id === sessionUserId) || null;
+      const uid = sessionUserId || readStoredSessionId();
+      if (!uid) return null;
+      return state.users.find(u => u.id === uid) || null;
     }
 
     function isStaffUser(user) {
@@ -364,25 +402,25 @@
     }
 
     function setCurrentUserSession(userObj) {
-      if (userObj && userObj.id) {
-        sessionUserId = userObj.id;
-        localStorage.setItem(SESSION_UID_KEY, sessionUserId);
-        sessionStorage.setItem(SESSION_UID_KEY, sessionUserId);
-      } else {
-        sessionUserId = "";
-        localStorage.removeItem(SESSION_UID_KEY);
-        sessionStorage.removeItem(SESSION_UID_KEY);
-      }
+      sessionUserId = userObj && userObj.id ? String(userObj.id) : "";
+      try {
+        if (sessionUserId) localStorage.setItem(SESSION_UID_KEY, sessionUserId);
+        else localStorage.removeItem(SESSION_UID_KEY);
+      } catch (e) {}
+      try {
+        if (sessionUserId) sessionStorage.setItem(SESSION_UID_KEY, sessionUserId);
+        else sessionStorage.removeItem(SESSION_UID_KEY);
+      } catch (e) {}
+      writeWindowSessionBackup(sessionUserId);
     }
 
     function saveLocal() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        if (sessionUserId) {
-          localStorage.setItem(SESSION_UID_KEY, sessionUserId);
-          sessionStorage.setItem(SESSION_UID_KEY, sessionUserId);
-        }
       } catch (e) {}
+      if (sessionUserId) {
+        writeWindowSessionBackup(sessionUserId);
+      }
     }
 
     function isUserTypingOrModalOpen() {
@@ -704,6 +742,39 @@
       }
     }
 
+    function mergeCloudState(cloudPayload) {
+      if (!cloudPayload || typeof cloudPayload !== "object") return;
+      const activeUid = sessionUserId || readStoredSessionId();
+      const prevUser = activeUid ? state.users.find(u => u.id === activeUid) : null;
+
+      if (cloudPayload.settings && typeof cloudPayload.settings === "object") {
+        const keptUrl = state.settings.sbUrl;
+        const keptKey = state.settings.sbKey;
+        state.settings = { ...state.settings, ...cloudPayload.settings };
+        if (!state.settings.sbUrl && keptUrl) state.settings.sbUrl = keptUrl;
+        if (!state.settings.sbKey && keptKey) state.settings.sbKey = keptKey;
+        if (!Array.isArray(state.settings.popupItems)) state.settings.popupItems = [];
+      }
+      if (Array.isArray(cloudPayload.products) && cloudPayload.products.length > 0) {
+        state.products = cloudPayload.products;
+      }
+      if (Array.isArray(cloudPayload.users) && cloudPayload.users.length > 0) {
+        state.users = cloudPayload.users;
+        if (prevUser && !state.users.some(u => u.id === prevUser.id)) {
+          state.users.push(prevUser);
+        }
+      }
+      if (Array.isArray(cloudPayload.orders)) {
+        state.orders = cloudPayload.orders;
+      }
+      if (Array.isArray(cloudPayload.withdrawals)) {
+        state.withdrawals = cloudPayload.withdrawals;
+      }
+      if (activeUid && state.users.some(u => u.id === activeUid)) {
+        setCurrentUserSession({ id: activeUid });
+      }
+    }
+
     function syncToCloudBackground() {
       lastLocalSaveTs = Date.now();
       ensureUserRefCodes();
@@ -754,11 +825,7 @@
         if (res.ok) {
           const rows = await res.json();
           if (rows && rows.length > 0 && rows[0].payload) {
-            const cloudPayload = rows[0].payload;
-            if (!cloudPayload.settings?.sbKey && sbKey) cloudPayload.settings.sbKey = sbKey;
-            if (!cloudPayload.settings?.sbUrl && sbUrl) cloudPayload.settings.sbUrl = sbUrl;
-            if (!Array.isArray(cloudPayload.settings?.popupItems)) cloudPayload.settings.popupItems = [];
-            state = cloudPayload;
+            mergeCloudState(rows[0].payload);
             ensureUserRefCodes();
             saveLocal();
             applyHeaderBranding();
@@ -1310,6 +1377,11 @@
       return items.length ? items : fallbackList;
     }
 
+    function getColorImage(p, colorIdx) {
+      const imgs = Array.isArray(p.images) && p.images.length ? p.images : [DEFAULT_BRAND_IMG];
+      return imgs[(colorIdx || 0) % imgs.length] || imgs[0] || DEFAULT_BRAND_IMG;
+    }
+
     function openOrderModal(pid) {
       const curUser = getCurrentUser();
       if (!curUser) {
@@ -1322,19 +1394,22 @@
       const sizeList = parseChips(p.sizes, ["Freesize"]);
       const colorList = parseChips(p.colors, ["Mặc định"]);
       if (orderDraft.productId !== pid) {
-        orderDraft = { productId: pid, size: sizeList[0] || "", color: colorList[0] || "", qty: 1 };
+        orderDraft = { productId: pid, size: sizeList[0] || "", color: colorList[0] || "", colorIndex: 0, qty: 1 };
       }
       renderShopeeOrderModal(p, sizeList, colorList);
     }
 
-    function selectOrderVariant(type, val) {
+    function selectOrderVariant(type, val, colorIdx = null) {
       const p = state.products.find(x => x.id === orderDraft.productId);
       if (!p) return;
       const custName = document.getElementById("ord-name")?.value || "";
       const custPhone = document.getElementById("ord-phone")?.value || "";
       const custAddr = document.getElementById("ord-address")?.value || "";
       if (type === "size") orderDraft.size = val;
-      if (type === "color") orderDraft.color = val;
+      if (type === "color") {
+        orderDraft.color = val;
+        if (typeof colorIdx === "number") orderDraft.colorIndex = colorIdx;
+      }
       if (type === "qty") {
         const maxQty = p.stock > 0 ? p.stock : 999;
         orderDraft.qty = Math.min(maxQty, Math.max(1, val));
@@ -1345,12 +1420,13 @@
     function renderShopeeOrderModal(p, sizeList, colorList, savedCustomer = {}) {
       const totalCod = Number(p.platformPrice || 0) * orderDraft.qty;
       const totalComm = Number(p.ctvCommission || 0) * orderDraft.qty;
+      const activeImg = getColorImage(p, orderDraft.colorIndex || 0);
 
       openModal(`
         <form onsubmit="submitCtvOrder(event, '${p.id}')" class="space-y-3.5">
           <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
             <div class="flex items-center gap-3">
-              <img src="${(p.images && p.images[0]) || DEFAULT_BRAND_IMG}" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0" />
+              <img src="${activeImg}" alt="${orderDraft.color}" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0" />
               <div>
                 <p class="font-extrabold text-xs text-slate-900 line-clamp-2">${p.name}</p>
                 <p class="text-sm font-extrabold text-indigo-600 mt-1">${fmtMoney(totalCod)}</p>
@@ -1376,12 +1452,15 @@
               <span class="font-bold text-indigo-600">${orderDraft.color || 'Chưa chọn'}</span>
             </div>
             <div class="flex flex-wrap gap-1.5">
-              ${colorList.map(cl => `
-                <button type="button" onclick="selectOrderVariant('color', '${cl.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg border text-xs transition flex items-center gap-1.5 ${orderDraft.color === cl ? 'shopee-chip-active' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'}">
-                  <img src="${(p.images && p.images[0]) || DEFAULT_BRAND_IMG}" class="w-4 h-4 rounded-xs object-cover" />
-                  <span>${cl}</span>
-                </button>
-              `).join("")}
+              ${colorList.map((cl, idx) => {
+                const cImg = getColorImage(p, idx);
+                return `
+                  <button type="button" onclick="selectOrderVariant('color', '${cl.replace(/'/g, "\\'")}', ${idx})" class="px-3 py-1.5 rounded-lg border text-xs transition flex items-center gap-1.5 ${orderDraft.color === cl ? 'shopee-chip-active' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300'}">
+                    <img src="${cImg}" alt="${cl}" class="w-4 h-4 rounded-xs object-cover" />
+                    <span>${cl}</span>
+                  </button>
+                `;
+              }).join("")}
             </div>
           </div>
           <div class="flex items-center justify-between py-1.5 border-y border-slate-100">
@@ -1457,7 +1536,7 @@
         };
 
         state.orders.unshift(newOrder);
-        orderDraft = { productId: null, size: "", color: "", qty: 1 };
+        orderDraft = { productId: null, size: "", color: "", colorIndex: 0, qty: 1 };
         syncToCloudBackground();
 
         const tgMessage = [
@@ -1779,7 +1858,9 @@
     function renderAuthPrompt(subtitle) {
       const defAvt = state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG;
       const logoImg = state.settings.logoImage || DEFAULT_BRAND_IMG;
-      const incomingRef = sessionStorage.getItem("vietanh_incoming_ref") || "";
+      const incomingRef = (() => {
+        try { return sessionStorage.getItem("vietanh_incoming_ref") || ""; } catch (e) { return ""; }
+      })();
 
       return `
         <div class="bg-white rounded-3xl p-5 border border-slate-200/80 card-shadow space-y-4">
@@ -1855,6 +1936,7 @@
       if (!found) return showToast("Sai tên đăng nhập hoặc mật khẩu!");
       if (found.locked) return showToast("Tài khoản đang tạm khóa!");
       setCurrentUserSession(found);
+      saveLocal();
       if (isStaffUser(found)) adminSection = getDefaultStaffSection(found);
       applyHeaderBranding();
       showToast(`Xin chào ${found.name}!`);
@@ -1891,7 +1973,7 @@
 
       state.users.push(newUser);
       setCurrentUserSession(newUser);
-      sessionStorage.removeItem("vietanh_incoming_ref");
+      try { sessionStorage.removeItem("vietanh_incoming_ref"); } catch (e) {}
       syncToCloudBackground();
       sendTelegramAlertBackground(`<b>CTV MỚI</b>: <b>${name}</b> (@${username}) • Mã Ref: <b>${myNewRefCode}</b>`);
       applyHeaderBranding();
@@ -1964,7 +2046,9 @@
       if (isStaffUser(curUser)) return renderAdminWorkspace();
       const userAvt = curUser.avatar || state.settings.defaultCtvAvatar || DEFAULT_BRAND_IMG;
       const myCode = curUser.refCode || generateUniqueRefCode(state.users);
+      const refLink = getReferralLinkForUser(curUser);
       const myRefs = state.users.filter(u => u.id !== curUser.id && u.refBy && (u.refBy.toUpperCase() === myCode.toUpperCase() || u.refBy.toLowerCase() === curUser.username.toLowerCase()));
+      const savedBank = formatBankSummary(curUser);
 
       return `
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 card-shadow space-y-3">
@@ -1984,8 +2068,17 @@
             <div class="bg-slate-50 p-2 rounded-xl"><p class="text-[11px] text-slate-500">Đơn đã tạo</p><p class="font-extrabold text-xs text-slate-900 mt-0.5">${state.orders.filter(o => o.ctvId === curUser.id).length} đơn</p></div>
             <div class="bg-slate-50 p-2 rounded-xl"><p class="text-[11px] text-slate-500">Đội nhóm F1</p><p class="font-extrabold text-xs text-indigo-600 mt-0.5">${myRefs.length} CTV</p></div>
           </div>
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-2.5 space-y-1.5 text-xs">
+            <p class="font-bold text-slate-800">Link mời CTV của bạn</p>
+            <div class="flex gap-1.5">
+              <input readonly value="${refLink}" class="flex-1 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px]" />
+              <button type="button" onclick="copyText('${refLink}', 'Đã copy link giới thiệu!')" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-[11px] shrink-0">Copy</button>
+            </div>
+            <p class="text-[11px] text-slate-600">STK nhận tiền: <b>${savedBank || 'Chưa cập nhật'}</b></p>
+          </div>
           <div class="space-y-2 pt-1">
-            <button type="button" onclick="switchTab('ref')" class="w-full py-2.5 px-3 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-between"><span>Mở Trang Tuyển Ref & Copy Link Mời</span><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            <button type="button" onclick="switchTab('wallet')" class="w-full py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-200 font-bold text-xs flex items-center justify-between"><span>Ví Tiền & Tài Khoản Ngân Hàng</span><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+            <button type="button" onclick="switchTab('ref')" class="w-full py-2.5 px-3 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-between"><span>Mở Trang Tuyển Ref & Danh Sách F1</span><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
             <a href="${state.settings.groupLink}" target="_blank" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-between"><span>Tham gia Nhóm Trao Đổi CTV</span><i data-lucide="external-link" class="w-4 h-4"></i></a>
             <button type="button" onclick="openSupportModal()" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-between"><span>Liên hệ Admin Hỗ Trợ</span><i data-lucide="headset" class="w-4 h-4"></i></button>
           </div>

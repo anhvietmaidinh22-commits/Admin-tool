@@ -76,7 +76,6 @@
       min-height: 100vh;
     }
 
-    /* Top Purple Hero Banner & Marquee */
     .violet-hero {
       background: linear-gradient(135deg, #4C1D95 0%, #5B21B6 55%, #6D28D9 100%);
       color: #FFFFFF;
@@ -275,7 +274,6 @@
       color: var(--ink);
     }
 
-    /* Main */
     .main {
       padding: 12px;
       display: flex;
@@ -660,6 +658,59 @@
       gap: 6px;
     }
 
+    .detail-sec-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      padding-left: 8px;
+      border-left: 3px solid var(--violet-2);
+      margin-top: 4px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 11px;
+    }
+
+    .ov-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ov-lbl {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .ov-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .map-frame {
+      width: 100%;
+      height: 170px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+    }
+
+    .safe-apply-box {
+      background: var(--emerald-soft);
+      border: 1px solid #A7F3D0;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      font-size: 12.5px;
+      color: #064E3B;
+    }
+
     .popup-hero {
       border-radius: 14px;
       padding: 16px 15px;
@@ -699,7 +750,6 @@
       color: var(--violet);
     }
 
-    /* Floating Violet Bot Capsule */
     .bot-fab {
       position: fixed;
       right: 14px;
@@ -727,7 +777,6 @@
       border: 2px solid #FFFFFF;
     }
 
-    /* Bottom Nav with Icons */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -763,7 +812,6 @@
       font-weight: 800;
     }
 
-    /* Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -781,7 +829,7 @@
 
     .modal-box {
       width: 100%;
-      max-width: 470px;
+      max-width: 480px;
       max-height: 88vh;
       overflow-y: auto;
       background: var(--surface);
@@ -998,7 +1046,7 @@ export default async function handler(req, res) {
   return res.status(200).json({ ok: true, accountNumber, transferAmount, content });
 }`;
 
-      const STORAGE_KEY = 'viec_that_vn_violet_ui_v1';
+      const STORAGE_KEY = 'viec_that_vn_violet_detail_map_v1';
 
       const DEFAULT_DATA = {
         tab: 'jobs',
@@ -1046,7 +1094,7 @@ export default async function handler(req, res) {
           supportZalo: '0339498650',
           supportTele: 'https://t.me/vietanhenter',
           supportGroup: 'https://t.me/vietanhenter',
-          botGreeting: 'Xin chào bạn! Mình là Robot AI của VIỆC THẬT VN đây. Hôm nay bạn muốn tìm việc 63 tỉnh/thành, làm CV xịn, tính lương Gross–Net hay kiểm tra tin tuyển dụng cho chắc ăn nào?',
+          botGreeting: 'Ê chào bạn! Mình là Robot AI của VIỆC THẬT VN đây. Hôm nay bạn muốn tìm việc 63 tỉnh/thành, làm CV chuẩn A4, tính lương Gross–Net hay soi tin lừa đảo cho chắc ăn nào?',
           geminiApiKey: '',
           geminiModel: 'gemini-2.5-flash',
           teleToken: '',
@@ -1159,12 +1207,22 @@ export default async function handler(req, res) {
             industry: 'Kho vận & Giao nhận',
             province: 'Hà Nội',
             address: 'KCN Nội Bài, Sóc Sơn, Hà Nội',
+            mapQuery: 'KCN Nội Bài, Sóc Sơn, Hà Nội',
             salary: '8.500.000đ – 11.500.000đ/tháng',
             salaryNum: 8500000,
             headcount: '5 người',
             workType: 'Toàn thời gian',
+            level: 'Nhân viên',
+            experience: '1 - 2 năm kinh nghiệm',
+            education: 'Trung cấp / THPT',
+            gender: 'Bất kỳ',
+            ageRange: '20 - 40',
+            postedDate: '09-12-2026',
+            deadlineDays: '30 ngày',
             shift: '7h30 – 16h30 (nghỉ Chủ nhật)',
             benefits: 'Hỗ trợ cơm trưa, đóng BHXH đầy đủ, thưởng chuyên cần',
+            website: 'https://viecthatvn.example.com',
+            companySize: '100 - 499 nhân viên',
             phone: '0912000111',
             desc: 'Kiểm đếm hàng hóa nhập xuất, dán tem thùng hàng, làm việc ca hành chính, hỗ trợ cơm trưa.',
             logo: '',
@@ -1182,12 +1240,22 @@ export default async function handler(req, res) {
             industry: 'Kho vận & Giao nhận',
             province: 'TP. Hồ Chí Minh',
             address: 'Quận 12, TP. Hồ Chí Minh',
+            mapQuery: 'Quận 12, TP. Hồ Chí Minh',
             salary: '9.000.000đ – 12.000.000đ/tháng',
             salaryNum: 9000000,
             headcount: '4 người',
             workType: 'Toàn thời gian',
+            level: 'Nhân viên',
+            experience: 'Không yêu cầu kinh nghiệm',
+            education: 'THPT trở lên',
+            gender: 'Bất kỳ',
+            ageRange: '18 - 45',
+            postedDate: '09-12-2026',
+            deadlineDays: '25 ngày',
             shift: '8h00 – 17h00',
             benefits: 'Hỗ trợ xăng xe, thưởng hiệu suất theo đơn',
+            website: 'https://viecthatvn.example.com',
+            companySize: '50 - 99 nhân viên',
             phone: '0909887766',
             desc: 'Sắp xếp đơn hàng tại kho và giao hàng đúng tuyến, lương thưởng rõ ràng, không thu phí.',
             logo: '',
@@ -1205,12 +1273,22 @@ export default async function handler(req, res) {
             industry: 'Bán hàng & Thu ngân',
             province: 'Đà Nẵng',
             address: 'Quận Hải Châu, Đà Nẵng',
+            mapQuery: 'Hải Châu, Đà Nẵng',
             salary: '7.500.000đ – 9.500.000đ/tháng',
             salaryNum: 7500000,
             headcount: '3 người',
             workType: 'Xoay ca',
+            level: 'Nhân viên',
+            experience: 'Dưới 1 năm',
+            education: 'THPT',
+            gender: 'Bất kỳ',
+            ageRange: '18 - 35',
+            postedDate: '09-12-2026',
+            deadlineDays: '20 ngày',
             shift: 'Ca sáng / Ca chiều',
             benefits: 'Phụ cấp đồng phục, thưởng doanh số tháng',
+            website: 'https://viecthatvn.example.com',
+            companySize: '20 - 49 nhân viên',
             phone: '0935112233',
             desc: 'Đón tiếp khách hàng, quét mã thanh toán và trưng bày hàng hóa gọn gàng.',
             logo: '',
@@ -1228,7 +1306,7 @@ export default async function handler(req, res) {
           { id: 't1', title: 'Khởi tạo ví trải nghiệm', amount: 150000, time: 'Hôm nay' }
         ],
         chatMessages: [
-          { from: 'bot', text: 'Xin chào bạn! Mình là Robot AI của VIỆC THẬT VN đây. Hôm nay bạn muốn tìm việc 63 tỉnh/thành, làm CV xịn, tính lương Gross–Net hay kiểm tra tin tuyển dụng cho chắc ăn nào?' }
+          { from: 'bot', text: 'Ê chào bạn! Mình là Robot AI của VIỆC THẬT VN đây. Hôm nay bạn muốn tìm việc 63 tỉnh/thành, làm CV chuẩn A4, tính lương Gross–Net hay soi tin lừa đảo cho chắc ăn nào?' }
         ]
       };
 
@@ -1267,6 +1345,14 @@ export default async function handler(req, res) {
       function nowLabel() {
         const d = new Date();
         return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + d.toLocaleDateString('vi-VN');
+      }
+
+      function todayVnDate() {
+        const d = new Date();
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return `${dd}-${mm}-${yyyy}`;
       }
 
       function mergeById(remoteList, localList) {
@@ -1616,6 +1702,99 @@ export default async function handler(req, res) {
         `).join('');
       }
 
+      function openJobDetailModal(jobId) {
+        const j = db.jobs.find(x => x.id === jobId);
+        if (!j) return;
+        const user = getCurrentUser();
+        const alreadyApplied = !!(user && db.applications.some(a => a.jobId === j.id && a.seekerId === user.id));
+        const isSaved = db.savedJobIds.includes(j.id);
+        const mapTarget = (j.mapQuery || j.address || `${j.province}, Việt Nam`).trim();
+        const gmapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapTarget)}`;
+        const embedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(mapTarget)}&output=embed`;
+
+        openModal(j.title, `
+          <div class="stack">
+            <div class="job-top">
+              ${j.logo
+                ? `<img class="logo-box" src="${j.logo}" alt="logo"/>`
+                : `<div class="logo-box">${esc((j.company || 'VT').slice(0, 2).toUpperCase())}</div>`
+              }
+              <div style="flex:1;min-width:0;">
+                <div class="job-title">${esc(j.title)}</div>
+                <div class="sub-txt" style="margin-top:2px;"><strong>${esc(j.company)}</strong></div>
+                <div class="meta-line">
+                  ${j.verified ? verifiedBadge() : '<span class="badge-soft">Tin thường</span>'}
+                  ${j.vip ? '<span class="badge-vip">HOT / VIP</span>' : ''}
+                  ${j.deadlineDays ? `<span class="badge-soft">Hạn: ${esc(j.deadlineDays)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+
+            <div class="salary-txt" style="font-size:16px;">${esc(j.salary)}</div>
+
+            <div class="info-box">
+              <div><strong>Địa điểm:</strong> ${esc(j.province)}${j.address ? ' • ' + esc(j.address) : ''}</div>
+              <div><strong>Kinh nghiệm:</strong> ${esc(j.experience || 'Không yêu cầu kinh nghiệm')}</div>
+              <div><strong>Đăng ngày:</strong> ${esc(j.postedDate || todayVnDate())} ${j.deadlineDays ? '• Hết hạn trong ' + esc(j.deadlineDays) : ''}</div>
+            </div>
+
+            <div class="detail-sec-title">Tổng quan</div>
+            <div class="overview-grid">
+              <div class="ov-item"><span class="ov-lbl">Loại công việc</span><span class="ov-val">${esc(j.workType || 'Toàn thời gian')}</span></div>
+              <div class="ov-item"><span class="ov-lbl">Cấp bậc</span><span class="ov-val">${esc(j.level || 'Nhân viên')}</span></div>
+              <div class="ov-item"><span class="ov-lbl">Học vấn</span><span class="ov-val">${esc(j.education || 'THPT trở lên')}</span></div>
+              <div class="ov-item"><span class="ov-lbl">Giới tính</span><span class="ov-val">${esc(j.gender || 'Bất kỳ')}</span></div>
+              <div class="ov-item"><span class="ov-lbl">Độ tuổi</span><span class="ov-val">${esc(j.ageRange || '18 - 45')}</span></div>
+              <div class="ov-item"><span class="ov-lbl">Ngành nghề</span><span class="ov-val">${esc(j.industry || 'Đa ngành')}</span></div>
+            </div>
+
+            <div class="detail-sec-title">Mô tả công việc &amp; Chế độ</div>
+            <div class="info-box">
+              <div>${esc(j.desc)}</div>
+              ${j.shift ? `<div style="margin-top:6px;"><strong>Ca làm việc:</strong> ${esc(j.shift)}</div>` : ''}
+              ${j.headcount ? `<div><strong>Số lượng tuyển:</strong> ${esc(j.headcount)}</div>` : ''}
+              ${j.benefits ? `<div style="margin-top:6px;"><strong>Chế độ &amp; phúc lợi:</strong> ${esc(j.benefits)}</div>` : ''}
+            </div>
+
+            ${Array.isArray(j.photos) && j.photos.length ? `
+              <div class="photo-strip">
+                ${j.photos.map(ph => `<img class="photo-thumb" src="${ph}" alt="ảnh nơi làm việc"/>`).join('')}
+              </div>
+            ` : ''}
+
+            <div class="detail-sec-title">Thông tin liên hệ</div>
+            <div class="info-box">
+              <div><strong>Đơn vị tuyển dụng:</strong> ${esc(j.company)}</div>
+              <div><strong>Điện thoại:</strong> <a href="tel:${esc(j.phone)}" style="color:var(--violet);font-weight:700;text-decoration:none;">${esc(j.phone)}</a></div>
+              <div><strong>Địa chỉ:</strong> ${esc(j.address || j.province)}</div>
+            </div>
+
+            <div class="detail-sec-title">Về công ty</div>
+            <div class="info-box">
+              <div><strong>${esc(j.company)}</strong></div>
+              ${j.website ? `<div>Website: <a href="${esc(j.website)}" target="_blank" rel="noopener" style="color:var(--violet);">${esc(j.website)}</a></div>` : ''}
+              <div>Quy mô: <strong>${esc(j.companySize || '50 - 200 nhân viên')}</strong></div>
+            </div>
+
+            <div class="detail-sec-title">Nơi làm việc &amp; Google Maps</div>
+            <div class="stack">
+              <iframe class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${embedSrc}" title="Bản đồ nơi làm việc"></iframe>
+              <div class="sub-txt"><strong>${esc(j.province)}</strong> — ${esc(mapTarget)}</div>
+              <a class="btn-sec" style="text-decoration:none;" target="_blank" rel="noopener" href="${gmapLink}">Xem trên Google Maps ↗</a>
+            </div>
+
+            <div class="safe-apply-box">
+              <strong>Ứng tuyển an toàn:</strong> VIỆC THẬT VN không thu phí của ứng viên. Tuyệt đối không chuyển tiền cọc, phí giữ chỗ hay tải app lạ khi đi phỏng vấn.
+            </div>
+
+            <div class="grid-2">
+              <button type="button" class="${alreadyApplied ? 'btn-ok' : 'btn-primary'}" data-act="quick-cv" data-id="${j.id}">${alreadyApplied ? '✓ Đã nộp đơn' : 'Nộp đơn ngay'}</button>
+              <button type="button" class="btn-sec" data-act="save-job" data-id="${j.id}">${isSaved ? '✓ Đã lưu' : '♡ Lưu'}</button>
+            </div>
+          </div>
+        `);
+      }
+
       function renderJobsView() {
         const adminMode = isAdmin();
         const cskhMode = hasCskhAccess();
@@ -1704,6 +1883,8 @@ export default async function handler(req, res) {
             const alreadyApplied = !!(user && db.applications.some(a => a.jobId === j.id && a.seekerId === user.id));
             const isSaved = db.savedJobIds.includes(j.id);
             const appCount = db.applications.filter(a => a.jobId === j.id).length;
+            const mapTarget = (j.mapQuery || j.address || `${j.province}, Việt Nam`).trim();
+            const gmapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapTarget)}`;
             return `
               <article class="job-card ${j.vip ? 'is-vip' : ''}">
                 <div class="job-top">
@@ -1715,21 +1896,20 @@ export default async function handler(req, res) {
                     <div class="job-title">${esc(j.title)}</div>
                     <div class="sub-txt" style="margin-top:2px;">${esc(j.company)}</div>
                     <div class="meta-line">
-                      ${j.verified ? verifiedBadge() : '<span class="badge-soft">Tin thường</span>'}
-                      ${j.vip ? '<span class="badge-vip">HOT / VIP</span>' : ''}
-                      ${j.industry ? `<span class="badge-soft">${esc(j.industry)}</span>` : ''}
+                      ${j.verified ? verifiedBadge() : '<span class="badge-soft">Mới</span>'}
+                      ${j.vip ? '<span class="badge-vip">Tuyển gấp / HOT</span>' : ''}
+                      ${j.experience ? `<span class="badge-soft">${esc(j.experience)}</span>` : ''}
                     </div>
                   </div>
                 </div>
 
                 <div class="salary-loc-row">
-                  <span class="salary-txt">${esc(j.salary)}</span>
+                  <span class="badge-cloud-on">${esc(j.salary)}</span>
                   <span class="sub-txt">• <strong>${esc(j.province)}</strong>${j.address ? ' (' + esc(j.address) + ')' : ''}</span>
                 </div>
 
-                <div class="sub-txt">${j.headcount ? 'SL: <strong>' + esc(j.headcount) + '</strong> • ' : ''}${j.workType ? esc(j.workType) : ''}${j.shift ? ' • ' + esc(j.shift) : ''}</div>
+                <div class="sub-txt">${j.headcount ? 'SL: <strong>' + esc(j.headcount) + '</strong> • ' : ''}${j.workType ? esc(j.workType) : ''}${j.level ? ' • ' + esc(j.level) : ''}${j.deadlineDays ? ' • Còn ' + esc(j.deadlineDays) : ''}</div>
                 <div class="sub-txt">${esc(j.desc)}</div>
-                ${j.benefits ? `<div class="sub-txt">Quyền lợi: <strong>${esc(j.benefits)}</strong></div>` : ''}
 
                 ${Array.isArray(j.photos) && j.photos.length ? `
                   <div class="photo-strip">
@@ -1739,11 +1919,15 @@ export default async function handler(req, res) {
 
                 <div class="card-actions">
                   <button type="button" class="${alreadyApplied ? 'btn-ok' : 'btn-primary'}" data-act="quick-cv" data-id="${j.id}">
-                    ${alreadyApplied ? '✓ Đã nộp' : 'Nộp CV nhanh'}
+                    ${alreadyApplied ? '✓ Đã nộp' : 'Nộp đơn ngay'}
                   </button>
                   <button type="button" class="btn-sec" data-act="view-job" data-id="${j.id}">Chi tiết</button>
                   <button type="button" class="btn-sec" data-act="save-job" data-id="${j.id}">${isSaved ? 'Đã lưu' : 'Lưu'}</button>
-                  <button type="button" class="btn-danger" data-act="report-job" data-id="${j.id}">Báo cáo</button>
+                  <a class="btn-sec" style="text-decoration:none;" target="_blank" rel="noopener" href="${gmapLink}">Maps</a>
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" class="btn-danger" data-act="report-job" data-id="${j.id}">Báo cáo tin</button>
                 </div>
 
                 ${cskhMode ? `
@@ -1907,7 +2091,7 @@ export default async function handler(req, res) {
               <input type="text" class="input" id="jobTitleIn" placeholder="Tiêu đề vị trí tuyển dụng (*)" />
               <div class="grid-2">
                 <input type="text" class="input" id="jobCompanyIn" value="${esc(u.company || u.name)}" placeholder="Tên công ty / cơ sở (*)" />
-                <input type="text" class="input" id="jobSalaryIn" placeholder="Mức lương VNĐ (VD: 8–12 triệu) (*)" />
+                <input type="text" class="input" id="jobSalaryIn" placeholder="Mức lương VNĐ (VD: 15 - 18 triệu) (*)" />
               </div>
               <div class="grid-2">
                 <select class="select" id="jobProvinceIn">${provinceOptionsHtml(u.province || 'Hà Nội', false)}</select>
@@ -1916,20 +2100,41 @@ export default async function handler(req, res) {
                 </select>
               </div>
               <div class="grid-2">
-                <input type="text" class="input" id="jobHeadcountIn" placeholder="Số lượng tuyển (VD: 5 người)" />
                 <select class="select" id="jobWorkTypeIn">
-                  <option value="Toàn thời gian">Toàn thời gian</option>
-                  <option value="Bán thời gian">Bán thời gian</option>
-                  <option value="Xoay ca">Xoay ca</option>
-                  <option value="Thời vụ">Thời vụ</option>
+                  <option value="Toàn thời gian">Loại hình: Toàn thời gian</option>
+                  <option value="Bán thời gian">Loại hình: Bán thời gian</option>
+                  <option value="Xoay ca">Loại hình: Xoay ca</option>
+                  <option value="Thời vụ">Loại hình: Thời vụ</option>
                 </select>
+                <input type="text" class="input" id="jobLevelIn" value="Nhân viên" placeholder="Cấp bậc (VD: Nhân viên, Trưởng nhóm)" />
+              </div>
+              <div class="grid-2">
+                <input type="text" class="input" id="jobExpIn" placeholder="Kinh nghiệm (VD: 1 - 2 năm)" />
+                <input type="text" class="input" id="jobEduIn" placeholder="Học vấn (VD: Cao đẳng / THPT)" />
+              </div>
+              <div class="grid-2">
+                <select class="select" id="jobGenderIn">
+                  <option value="Bất kỳ">Giới tính: Bất kỳ</option>
+                  <option value="Nam">Giới tính: Nam</option>
+                  <option value="Nữ">Giới tính: Nữ</option>
+                </select>
+                <input type="text" class="input" id="jobAgeIn" placeholder="Độ tuổi (VD: 22 - 40)" />
+              </div>
+              <div class="grid-2">
+                <input type="text" class="input" id="jobHeadcountIn" placeholder="Số lượng tuyển (VD: 5 người)" />
+                <input type="text" class="input" id="jobDeadlineIn" value="30 ngày" placeholder="Hạn nộp (VD: 30 ngày)" />
               </div>
               <div class="grid-2">
                 <input type="text" class="input" id="jobShiftIn" placeholder="Ca làm việc (VD: 7h30 – 16h30)" />
                 <input type="text" class="input" id="jobPhoneIn" value="${esc(u.phone || '')}" placeholder="SĐT liên hệ (*)" />
               </div>
-              <input type="text" class="input" id="jobAddressIn" placeholder="Địa chỉ làm việc chi tiết (số nhà, đường, phường/xã, KCN...)" />
-              <input type="text" class="input" id="jobBenefitsIn" placeholder="Quyền lợi (BHXH, cơm trưa, phụ cấp, thưởng...)" />
+              <input type="text" class="input" id="jobAddressIn" placeholder="Địa chỉ làm việc chi tiết (số nhà, đường, KCN...)" />
+              <input type="text" class="input" id="jobMapIn" placeholder="Địa chỉ / tọa độ Google Maps (VD: KCN Quang Minh, Hà Nội)" />
+              <div class="grid-2">
+                <input type="text" class="input" id="jobWebsiteIn" placeholder="Website công ty (nếu có)" />
+                <input type="text" class="input" id="jobSizeIn" placeholder="Quy mô (VD: 100 - 499 nhân viên)" />
+              </div>
+              <input type="text" class="input" id="jobBenefitsIn" placeholder="Chế độ & phúc lợi (BHXH, thưởng, cơm trưa...)" />
               <textarea class="textarea" id="jobDescIn" placeholder="Mô tả chi tiết công việc, yêu cầu, chế độ minh bạch... (*)"></textarea>
 
               <div class="grid-2">
@@ -1938,7 +2143,7 @@ export default async function handler(req, res) {
                   <input type="file" accept="image/*" id="jobLogoFile" class="input" style="padding:7px;" />
                 </div>
                 <div>
-                  <div class="sub-txt">Ảnh nơi làm việc / giấy tờ (tối đa 4)</div>
+                  <div class="sub-txt">Ảnh nơi làm việc / banner (tối đa 4)</div>
                   <input type="file" accept="image/*" multiple id="jobPhotosFile" class="input" style="padding:7px;" />
                 </div>
               </div>
@@ -1960,6 +2165,7 @@ export default async function handler(req, res) {
                     </div>
                     <div class="sub-txt">${esc(j.province)} • ${esc(j.salary)}</div>
                     <div class="btn-row">
+                      <button type="button" class="btn-sec" data-act="view-job" data-id="${j.id}">Xem chi tiết</button>
                       <button type="button" class="btn-sec" data-act="view-job-apps" data-id="${j.id}">Hộp CV (${appCount})</button>
                       <button type="button" class="btn-sec" data-act="req-upgrade" data-id="${j.id}" data-kind="vip">Xin VIP (${fmtVnd(db.settings.priceVip)})</button>
                       <button type="button" class="btn-sec" data-act="req-upgrade" data-id="${j.id}" data-kind="ver">Xin Xác minh (${fmtVnd(db.settings.priceVerified)})</button>
@@ -2917,11 +3123,20 @@ export default async function handler(req, res) {
             const salary = (document.getElementById('jobSalaryIn').value || '').trim();
             const province = document.getElementById('jobProvinceIn').value;
             const industry = document.getElementById('jobIndustryIn').value;
-            const headcount = (document.getElementById('jobHeadcountIn').value || '').trim();
             const workType = document.getElementById('jobWorkTypeIn').value;
+            const level = (document.getElementById('jobLevelIn').value || 'Nhân viên').trim();
+            const experience = (document.getElementById('jobExpIn').value || 'Không yêu cầu kinh nghiệm').trim();
+            const education = (document.getElementById('jobEduIn').value || 'THPT trở lên').trim();
+            const gender = document.getElementById('jobGenderIn').value;
+            const ageRange = (document.getElementById('jobAgeIn').value || '18 - 45').trim();
+            const headcount = (document.getElementById('jobHeadcountIn').value || '').trim();
+            const deadlineDays = (document.getElementById('jobDeadlineIn').value || '30 ngày').trim();
             const shift = (document.getElementById('jobShiftIn').value || '').trim();
             const phone = (document.getElementById('jobPhoneIn').value || '').trim();
             const address = (document.getElementById('jobAddressIn').value || '').trim();
+            const mapQuery = (document.getElementById('jobMapIn').value || address || `${province}, Việt Nam`).trim();
+            const website = (document.getElementById('jobWebsiteIn').value || '').trim();
+            const companySize = (document.getElementById('jobSizeIn').value || '50 - 200 nhân viên').trim();
             const benefits = (document.getElementById('jobBenefitsIn').value || '').trim();
             const desc = (document.getElementById('jobDescIn').value || '').trim();
 
@@ -2963,12 +3178,22 @@ export default async function handler(req, res) {
               industry,
               province,
               address,
+              mapQuery,
               salary,
               salaryNum: parsedSalaryNum,
               headcount,
               workType,
+              level,
+              experience,
+              education,
+              gender,
+              ageRange,
+              postedDate: todayVnDate(),
+              deadlineDays,
               shift,
               benefits,
+              website,
+              companySize,
               phone,
               desc,
               logo,
@@ -3227,6 +3452,13 @@ export default async function handler(req, res) {
       }
 
       function buildPlatformContext() {
+        const nowStr = new Date().toLocaleDateString('vi-VN', {
+          weekday: 'long',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
+
         const approvedJobs = db.jobs
           .filter(j => j.status === 'approved' && j.reports < 2)
           .slice(0, 12)
@@ -3234,20 +3466,30 @@ export default async function handler(req, res) {
           .join('\n');
 
         return [
+          `Ngày hôm nay: ${nowStr}.`,
           'Nền tảng: VIỆC THẬT VN (tuyển dụng 63 tỉnh thành Việt Nam, 100% VNĐ).',
-          'Quy tắc: Tuyệt đối cảnh giác nếu tin yêu cầu chuyển tiền cọc, phí giữ chỗ, phí đồng phục. Ứng viên tạo CV chuẩn A4 & nộp CV nhanh 1 chạm. Nhà tuyển dụng đăng tin, mở SĐT ứng viên, nạp ví VietQR/SePay.',
+          'Quy tắc an toàn: Cảnh giác tin đòi tiền cọc, phí giữ chỗ, phí đồng phục. Ứng viên tạo CV chuẩn A4 & nộp CV nhanh 1 chạm; nhà tuyển dụng đăng tin, mở SĐT ứng viên, nạp ví VietQR/SePay.',
           'Danh sách tin việc làm hiện có trên sàn:\n' + (approvedJobs || 'Chưa có tin.')
         ].join('\n');
       }
 
       function fallbackBotReply(question, reasonNote) {
         const q = question.toLowerCase();
+        const nowStr = new Date().toLocaleDateString('vi-VN', {
+          weekday: 'long',
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
         const prefix = reasonNote ? `(${reasonNote})\n` : '';
+        if (q.includes('hôm nay') || q.includes('ngày mấy') || q.includes('mấy tây') || q.includes('thứ mấy')) {
+          return prefix + `Hôm nay là ${nowStr} nha bạn! Bạn cần mình hỗ trợ tìm việc, xem lịch đăng tuyển hay tính lương gì cứ nhắn luôn.`;
+        }
         if (q.includes('lừa đảo') || q.includes('cọc') || q.includes('phí')) {
           return prefix + 'Nghe tin đòi cọc hay phí giữ chỗ là né ngay bạn nhé! Bạn mở mục Chống Lừa Đảo để tra SĐT/STK trước cho chắc ăn.';
         }
         if (q.includes('cv') || q.includes('tìm việc')) {
-          return prefix + 'Bạn qua tab Tài Khoản → đăng ký Người Tìm Việc → vào tab Tạo CV điền hồ sơ rồi bấm Nộp CV nhanh 1 chạm ngay trên tin là xong nè!';
+          return prefix + 'Bạn qua tab Tài Khoản → đăng ký Người Tìm Việc → vào tab Tạo CV điền hồ sơ rồi bấm Nộp đơn ngay 1 chạm trên tin là xong nè!';
         }
         if (q.includes('nạp') || q.includes('vip') || q.includes('tích')) {
           return prefix + 'Nhà tuyển dụng gửi lệnh nạp qua QR/SePay, chờ Admin duyệt cộng ví VNĐ là mở SĐT ứng viên hoặc nâng TOP VIP / Đã xác minh mượt luôn!';
@@ -3257,7 +3499,7 @@ export default async function handler(req, res) {
 
       async function callGeminiModel(modelName, apiKey, promptText) {
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 8500);
+        const timer = setTimeout(() => controller.abort(), 15000);
         try {
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
           const res = await fetch(endpoint, {
@@ -3267,13 +3509,13 @@ export default async function handler(req, res) {
             body: JSON.stringify({
               systemInstruction: {
                 parts: [{
-                  text: 'Bạn là Robot AI trợ lý của VIỆC THẬT VN. Trả lời tiếng Việt hoạt ngôn, thân thiện, ngắn gọn (3-5 câu), bám sát dữ liệu việc làm có sẵn trên sàn, không bịa thông tin.'
+                  text: 'Bạn là Robot AI của VIỆC THẬT VN. Nói chuyện bằng tiếng Việt thật hoạt ngôn, tự nhiên, bắt nhịp nhanh như đang trao đổi trực tiếp, thẳng thắn, không khách sáo rập khuôn, có chút dí dỏm nhẹ nhàng nhưng vẫn rõ ràng, chính xác. Luôn dùng đúng ngày hôm nay được cung cấp nếu có ai hỏi ngày tháng, bám sát dữ liệu việc làm trên sàn, không bịa thông tin.'
                 }]
               },
               contents: [{ role: 'user', parts: [{ text: promptText }] }],
               generationConfig: {
-                temperature: 0.7,
-                maxOutputTokens: 320
+                temperature: 0.85,
+                maxOutputTokens: 380
               }
             })
           });
@@ -3408,22 +3650,7 @@ export default async function handler(req, res) {
             <div class="info-box">Huy hiệu <strong>Đã xác minh</strong> được cấp sau khi kiểm tra thông tin đơn vị tuyển dụng, địa chỉ làm việc thật và cam kết không thu phí giữ chỗ.</div>
           `);
         } else if (act === 'view-job') {
-          const j = db.jobs.find(x => x.id === id);
-          if (!j) return;
-          openModal(j.title, `
-            <div class="stack">
-              <div class="meta-line"><strong>${esc(j.company)}</strong> ${j.verified ? verifiedBadge() : ''} ${j.vip ? '<span class="badge-vip">HOT / VIP</span>' : ''}</div>
-              <div class="salary-txt">${esc(j.salary)}</div>
-              <div class="sub-txt">Khu vực: <strong>${esc(j.province)}</strong>${j.address ? ' • ' + esc(j.address) : ''}</div>
-              ${j.headcount || j.workType || j.shift ? `<div class="sub-txt">${j.headcount ? 'SL: <strong>' + esc(j.headcount) + '</strong> • ' : ''}${j.workType ? esc(j.workType) : ''}${j.shift ? ' • ' + esc(j.shift) : ''}</div>` : ''}
-              <div class="sub-txt">${esc(j.desc)}</div>
-              ${j.benefits ? `<div class="sub-txt">Quyền lợi: <strong>${esc(j.benefits)}</strong></div>` : ''}
-              <div class="btn-row">
-                <a class="btn-primary" style="flex:1;text-decoration:none;" href="tel:${esc(j.phone)}">Gọi liên hệ: ${esc(j.phone)}</a>
-                <button type="button" class="btn-sec" data-act="quick-cv" data-id="${j.id}">Nộp CV nhanh</button>
-              </div>
-            </div>
-          `);
+          openJobDetailModal(id);
         } else if (act === 'view-job-apps') {
           const j = db.jobs.find(x => x.id === id);
           const list = db.applications.filter(a => a.jobId === id);
@@ -3452,7 +3679,7 @@ export default async function handler(req, res) {
             return;
           }
           if (u.role !== 'seeker') {
-            toast('Chỉ tài khoản Người Tìm Việc mới dùng nút Nộp CV nhanh');
+            toast('Chỉ tài khoản Người Tìm Việc mới dùng nút Nộp đơn nhanh');
             return;
           }
           if (!u.cv || !u.cv.headline) {
@@ -3481,7 +3708,7 @@ export default async function handler(req, res) {
           saveData(true);
           closeModal();
           renderMain();
-          toast('Đã nộp CV nhanh thành công');
+          toast('Đã nộp CV thành công');
         } else if (act === 'report-job') {
           const j = db.jobs.find(x => x.id === id);
           if (!j) return;

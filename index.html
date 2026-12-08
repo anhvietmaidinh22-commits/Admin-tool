@@ -10,14 +10,16 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #F3F5F9;
+      --bg: #F6F5FB;
       --surface: #FFFFFF;
-      --surface-2: #F1F4F8;
-      --ink: #0B2239;
-      --ink-sub: #334155;
+      --surface-2: #F3F1FA;
+      --ink: #17153B;
+      --ink-sub: #475569;
       --ink-muted: #64748B;
-      --line: #CBD5E1;
-      --navy: #0B2239;
+      --line: #E2E0F0;
+      --violet: #5B21B6;
+      --violet-2: #7C3AED;
+      --violet-soft: #EDE9FE;
       --emerald: #047857;
       --emerald-soft: #ECFDF5;
       --amber: #B45309;
@@ -29,9 +31,9 @@
       --danger: #DC2626;
       --danger-soft: #FEE2E2;
       --radius-lg: 18px;
-      --radius-md: 13px;
+      --radius-md: 14px;
       --radius-sm: 10px;
-      --shadow: 0 6px 22px rgba(11, 34, 57, 0.06);
+      --shadow: 0 6px 20px rgba(91, 33, 182, 0.06);
     }
 
     * {
@@ -74,12 +76,22 @@
       min-height: 100vh;
     }
 
+    /* Top Purple Hero Banner & Marquee */
+    .violet-hero {
+      background: linear-gradient(135deg, #4C1D95 0%, #5B21B6 55%, #6D28D9 100%);
+      color: #FFFFFF;
+      padding: 10px 14px 16px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+    }
+
     .marquee-bar {
-      background: var(--navy);
-      color: #F8FAFC;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      padding: 8px 0;
+      color: rgba(255, 255, 255, 0.9);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
       overflow: hidden;
       white-space: nowrap;
     }
@@ -99,10 +111,10 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(255, 255, 255, 0.97);
+      background: rgba(91, 33, 182, 0.96);
       backdrop-filter: blur(10px);
-      border-bottom: 1px solid #E2E8F0;
-      padding: 10px 12px;
+      color: #FFFFFF;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -115,13 +127,14 @@
       gap: 9px;
       text-align: left;
       min-width: 0;
+      color: #FFFFFF;
     }
 
     .brand-shield {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #064E3B, #047857);
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
       color: #FFFFFF;
       display: grid;
       place-items: center;
@@ -138,7 +151,7 @@
 
     .brand-sub {
       font-size: 11.5px;
-      color: var(--ink-sub);
+      color: rgba(255, 255, 255, 0.85);
       white-space: nowrap;
     }
 
@@ -151,12 +164,12 @@
 
     .bell-btn {
       position: relative;
-      width: 38px;
-      height: 38px;
-      min-height: 38px;
+      width: 36px;
+      height: 36px;
+      min-height: 36px;
       border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid #E2E8F0;
+      background: rgba(255, 255, 255, 0.15);
+      color: #FFFFFF;
       display: grid;
       place-items: center;
     }
@@ -168,18 +181,17 @@
       width: 8px;
       height: 8px;
       border-radius: 999px;
-      background: #EF4444;
-      border: 1.5px solid #FFFFFF;
+      background: #FB7185;
+      border: 1.5px solid #5B21B6;
     }
 
     .wallet-chip {
-      height: 38px;
-      min-height: 38px;
-      padding: 0 11px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0 10px;
       border-radius: 999px;
-      background: var(--emerald-soft);
-      color: var(--emerald);
-      border: 1px solid #A7F3D0;
+      background: #ECFDF5;
+      color: #047857;
       font-size: 12px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
@@ -190,34 +202,80 @@
     }
 
     .user-pill {
-      height: 38px;
-      min-height: 38px;
-      padding: 0 11px 0 5px;
+      height: 36px;
+      min-height: 36px;
+      padding: 0 12px;
       border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      color: var(--violet);
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
     .user-av {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 999px;
       object-fit: cover;
-      background: var(--navy);
+      background: var(--violet);
       color: #FFFFFF;
       display: grid;
       place-items: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       flex-shrink: 0;
     }
 
+    .hero-banner-box {
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .hero-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #DDD6FE;
+    }
+
+    .hero-heading {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .hero-search-pill {
+      margin-top: 10px;
+      background: #FFFFFF;
+      border-radius: 999px;
+      padding: 4px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(23, 21, 59, 0.14);
+    }
+
+    .hero-search-pill input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      min-height: 38px;
+      outline: none;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    /* Main */
     .main {
       padding: 12px;
       display: flex;
@@ -227,7 +285,7 @@
 
     .card {
       background: var(--surface);
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--line);
       border-radius: var(--radius-lg);
       padding: 15px;
       box-shadow: var(--shadow);
@@ -263,7 +321,7 @@
     .kpi-num {
       font-size: 17px;
       font-weight: 800;
-      color: var(--navy);
+      color: var(--violet);
       font-variant-numeric: tabular-nums;
     }
 
@@ -275,7 +333,7 @@
     .input, .select, .textarea {
       width: 100%;
       background: var(--surface-2);
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--line);
       border-radius: var(--radius-sm);
       padding: 10px 12px;
       min-height: 43px;
@@ -284,7 +342,7 @@
 
     .input:focus, .select:focus, .textarea:focus {
       background: #FFFFFF;
-      border-color: var(--navy);
+      border-color: var(--violet-2);
     }
 
     .textarea {
@@ -295,14 +353,14 @@
     .code-box {
       width: 100%;
       min-height: 118px;
-      background: #0F172A;
-      color: #E2E8F0;
+      background: #17153B;
+      color: #EDE9FE;
       border-radius: var(--radius-sm);
       padding: 10px 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
       line-height: 1.45;
-      border: 1px solid #1E293B;
+      border: 1px solid #312E81;
       resize: vertical;
     }
 
@@ -318,8 +376,8 @@
       min-height: 35px;
       padding: 0 12px;
       border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid #E2E8F0;
+      background: #FFFFFF;
+      border: 1px solid var(--line);
       font-size: 12.5px;
       font-weight: 600;
       color: var(--ink-sub);
@@ -330,15 +388,15 @@
     }
 
     .chip.active {
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #FFFFFF;
+      background: var(--violet-soft);
+      border-color: var(--violet-2);
+      color: var(--violet);
+      font-weight: 700;
     }
 
     .job-card {
       background: var(--surface);
-      border: 1px solid #E2E8F0;
-      border-left: 4px solid var(--navy);
+      border: 1px solid var(--line);
       border-radius: var(--radius-lg);
       padding: 15px;
       box-shadow: var(--shadow);
@@ -348,23 +406,24 @@
     }
 
     .job-card.is-vip {
-      border-left-color: var(--amber);
-      background: linear-gradient(180deg, #FFFDF7 0%, #FFFFFF 34%);
+      border-color: #DDD6FE;
+      background: linear-gradient(180deg, #FAF8FF 0%, #FFFFFF 36%);
     }
 
     .job-top {
       display: flex;
-      gap: 10px;
+      gap: 11px;
       align-items: flex-start;
     }
 
     .logo-box {
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       border-radius: 12px;
       object-fit: cover;
-      background: var(--navy);
-      color: #FFFFFF;
+      background: var(--violet-soft);
+      color: var(--violet);
+      border: 1px solid var(--line);
       font-weight: 800;
       font-size: 14.5px;
       display: grid;
@@ -376,6 +435,7 @@
       font-size: 15.5px;
       font-weight: 800;
       line-height: 1.35;
+      color: var(--ink);
     }
 
     .meta-line {
@@ -449,10 +509,17 @@
       white-space: nowrap;
     }
 
+    .salary-loc-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
     .salary-txt {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
-      color: var(--emerald);
+      color: var(--violet);
       font-variant-numeric: tabular-nums;
     }
 
@@ -472,7 +539,7 @@
       height: 60px;
       border-radius: 8px;
       object-fit: cover;
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--line);
       flex-shrink: 0;
     }
 
@@ -492,7 +559,7 @@
       min-height: 42px;
       padding: 0 11px;
       border-radius: var(--radius-sm);
-      background: var(--navy);
+      background: linear-gradient(135deg, #5B21B6, #7C3AED);
       color: #FFFFFF;
       font-weight: 700;
       font-size: 12.5px;
@@ -508,7 +575,7 @@
       padding: 0 11px;
       border-radius: var(--radius-sm);
       background: var(--surface-2);
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--line);
       font-weight: 600;
       font-size: 12.5px;
       display: inline-flex;
@@ -578,7 +645,7 @@
       padding: 11px 12px;
       border-radius: var(--radius-md);
       background: var(--surface-2);
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--line);
       color: var(--ink);
       font-size: 13px;
     }
@@ -587,7 +654,7 @@
       padding: 11px 12px;
       border-radius: var(--radius-sm);
       background: var(--surface-2);
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -596,7 +663,7 @@
     .popup-hero {
       border-radius: 14px;
       padding: 16px 15px;
-      background: linear-gradient(135deg, #061A2E 0%, #0B3B3C 55%, #047857 100%);
+      background: linear-gradient(135deg, #4C1D95 0%, #6D28D9 60%, #7C3AED 100%);
       color: #FFFFFF;
     }
 
@@ -604,7 +671,7 @@
       display: inline-block;
       padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.03em;
@@ -629,35 +696,38 @@
     .popup-bullets li::before {
       content: "• ";
       font-weight: 800;
-      color: var(--navy);
+      color: var(--violet);
     }
 
+    /* Floating Violet Bot Capsule */
     .bot-fab {
       position: fixed;
       right: 14px;
       bottom: 78px;
       z-index: 35;
-      width: 52px;
-      height: 52px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #0B2239, #047857);
-      color: #FFFFFF;
-      box-shadow: 0 10px 24px rgba(11, 34, 57, 0.28);
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: #FFFFFF;
+      color: var(--violet);
+      border: 2px solid var(--violet-soft);
+      box-shadow: 0 10px 24px rgba(91, 33, 182, 0.22);
       display: grid;
       place-items: center;
     }
 
     .bot-dot {
       position: absolute;
-      top: 3px;
-      right: 3px;
+      top: 4px;
+      right: 4px;
       width: 11px;
       height: 11px;
       border-radius: 999px;
-      background: #22C55E;
+      background: #10B981;
       border: 2px solid #FFFFFF;
     }
 
+    /* Bottom Nav with Icons */
     .bottom-nav {
       position: fixed;
       left: 0;
@@ -666,7 +736,7 @@
       z-index: 30;
       background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(10px);
-      border-top: 1px solid #E2E8F0;
+      border-top: 1px solid var(--line);
     }
 
     .bottom-nav-inner {
@@ -689,15 +759,16 @@
     }
 
     .nav-item.active {
-      color: var(--navy);
+      color: var(--violet);
       font-weight: 800;
     }
 
+    /* Modal */
     .modal-bg {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(11, 34, 57, 0.58);
+      background: rgba(23, 21, 59, 0.56);
       display: none;
       align-items: center;
       justify-content: center;
@@ -716,7 +787,7 @@
       background: var(--surface);
       border-radius: 22px;
       padding: 16px;
-      box-shadow: 0 24px 54px rgba(11, 34, 57, 0.28);
+      box-shadow: 0 24px 54px rgba(23, 21, 59, 0.28);
     }
 
     .modal-top {
@@ -747,7 +818,7 @@
       left: 50%;
       transform: translateX(-50%) translateY(-8px);
       z-index: 95;
-      background: var(--navy);
+      background: var(--violet);
       color: #FFFFFF;
       padding: 10px 16px;
       border-radius: 999px;
@@ -788,13 +859,13 @@
     }
 
     .msg.me {
-      background: var(--navy);
+      background: var(--violet);
       color: #FFFFFF;
       align-self: flex-end;
     }
 
     .a4-sheet {
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--line);
       border-radius: 12px;
       padding: 16px;
       background: #FFFFFF;
@@ -811,33 +882,46 @@
 </head>
 <body>
   <div class="shell">
-    <div class="marquee-bar">
-      <div class="marquee-track" id="topNotice">VIỆC THẬT VN • Tuyển dụng minh bạch 63 tỉnh/thành • Không thu phí giữ chỗ</div>
-    </div>
+    <div class="violet-hero">
+      <div class="marquee-bar">
+        <div class="marquee-track" id="topNotice">VIỆC THẬT VN • Tuyển dụng minh bạch 63 tỉnh/thành • Không thu phí giữ chỗ • Giao dịch 100% VNĐ</div>
+      </div>
 
-    <header class="topbar">
-      <button type="button" class="brand" id="goHomeBtn">
-        <div class="brand-shield">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            <path d="m9 12 2 2 4-4"/>
+      <header class="topbar">
+        <button type="button" class="brand" id="goHomeBtn">
+          <div class="brand-shield">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">VIỆC THẬT VN</div>
+            <div class="brand-sub" id="heroSubProvince">Toàn quốc 63 tỉnh/TP • 100% VNĐ</div>
+          </div>
+        </button>
+
+        <div class="header-actions" id="headerRight"></div>
+      </header>
+
+      <div class="hero-banner-box">
+        <div class="hero-kicker">VIỆC LÀM TOÀN QUỐC • 63 TỈNH THÀNH</div>
+        <div class="hero-heading" id="heroProvinceHeading">Tất Cả Tỉnh / Thành</div>
+        <div class="hero-search-pill">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B21B6" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
           </svg>
+          <input type="text" id="searchInput" placeholder="Tìm kiếm cơ hội việc làm, công ty, khu vực..." />
         </div>
-        <div>
-          <div class="brand-title">VIỆC THẬT VN</div>
-          <div class="brand-sub">Toàn quốc 63 tỉnh/TP • 100% VNĐ</div>
-        </div>
-      </button>
-
-      <div class="header-actions" id="headerRight"></div>
-    </header>
+      </div>
+    </div>
 
     <main class="main" id="mainView"></main>
   </div>
 
   <button type="button" class="bot-fab" id="openBotBtn" title="Trợ lý Robot AI">
     <span class="bot-dot"></span>
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <rect x="4" y="8" width="16" height="11" rx="3"/>
       <path d="M12 4v4"/>
       <circle cx="9" cy="13.5" r="1.2" fill="currentColor"/>
@@ -911,11 +995,10 @@ create policy "vtv_public_all"
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   const { transferAmount, content, accountNumber } = req.body || {};
-  // Kiểm tra mã VTVxxxxxx trong content -> cộng transferAmount (VNĐ) vào ví nhà tuyển dụng
   return res.status(200).json({ ok: true, accountNumber, transferAmount, content });
 }`;
 
-      const STORAGE_KEY = 'viec_that_vn_full_v2';
+      const STORAGE_KEY = 'viec_that_vn_violet_ui_v1';
 
       const DEFAULT_DATA = {
         tab: 'jobs',
@@ -1460,6 +1543,12 @@ export default async function handler(req, res) {
 
       function renderHeaderAndNav() {
         document.getElementById('topNotice').textContent = db.settings.bannerText || DEFAULT_DATA.settings.bannerText;
+        document.getElementById('heroProvinceHeading').textContent = db.province === 'ALL' ? 'Tất Cả Tỉnh / Thành' : db.province;
+        document.getElementById('heroSubProvince').textContent = db.province === 'ALL' ? 'Toàn quốc 63 tỉnh/TP • 100% VNĐ' : (db.province + ' • 100% VNĐ');
+
+        const sInp = document.getElementById('searchInput');
+        if (sInp && sInp.value !== db.search) sInp.value = db.search || '';
+
         const user = getCurrentUser();
         const right = document.getElementById('headerRight');
 
@@ -1477,7 +1566,6 @@ export default async function handler(req, res) {
           right.innerHTML = `
             ${bellHtml}
             <button type="button" class="user-pill" data-act="go-account">
-              <span class="user-av">?</span>
               <span>Đăng nhập</span>
             </button>
           `;
@@ -1561,7 +1649,7 @@ export default async function handler(req, res) {
             <div class="kpi-grid">
               <div class="kpi-box">
                 <div class="kpi-num">${db.jobs.filter(j => j.status === 'approved').length}</div>
-                <div class="kpi-lbl">Tin tuyển dụng</div>
+                <div class="kpi-lbl">Tin đăng</div>
               </div>
               <div class="kpi-box">
                 <div class="kpi-num">${verifiedCount}</div>
@@ -1574,7 +1662,6 @@ export default async function handler(req, res) {
             </div>
 
             <div class="stack">
-              <input type="text" class="input" id="searchInput" placeholder="Tìm vị trí, công ty, khu vực..." value="${esc(db.search)}" />
               <select class="select" id="provinceSelect">
                 ${provinceOptionsHtml(db.province, true)}
               </select>
@@ -1626,16 +1713,20 @@ export default async function handler(req, res) {
                   }
                   <div style="flex:1;min-width:0;">
                     <div class="job-title">${esc(j.title)}</div>
+                    <div class="sub-txt" style="margin-top:2px;">${esc(j.company)}</div>
                     <div class="meta-line">
-                      <span>${esc(j.company)}</span>
                       ${j.verified ? verifiedBadge() : '<span class="badge-soft">Tin thường</span>'}
-                      ${j.vip ? '<span class="badge-vip">TOP VIP</span>' : ''}
+                      ${j.vip ? '<span class="badge-vip">HOT / VIP</span>' : ''}
+                      ${j.industry ? `<span class="badge-soft">${esc(j.industry)}</span>` : ''}
                     </div>
                   </div>
                 </div>
 
-                <div class="salary-txt">${esc(j.salary)}</div>
-                <div class="sub-txt"><strong>${esc(j.province)}</strong>${j.address ? ' • ' + esc(j.address) : ''}</div>
+                <div class="salary-loc-row">
+                  <span class="salary-txt">${esc(j.salary)}</span>
+                  <span class="sub-txt">• <strong>${esc(j.province)}</strong>${j.address ? ' (' + esc(j.address) + ')' : ''}</span>
+                </div>
+
                 <div class="sub-txt">${j.headcount ? 'SL: <strong>' + esc(j.headcount) + '</strong> • ' : ''}${j.workType ? esc(j.workType) : ''}${j.shift ? ' • ' + esc(j.shift) : ''}</div>
                 <div class="sub-txt">${esc(j.desc)}</div>
                 ${j.benefits ? `<div class="sub-txt">Quyền lợi: <strong>${esc(j.benefits)}</strong></div>` : ''}
@@ -2091,7 +2182,7 @@ export default async function handler(req, res) {
           bodyHtml = `
             <div class="stack">
               <div class="sub-txt">Kết nối API Gemini (trả lời hoạt ngôn, tự nhiên)</div>
-              <input type="password" class="input" id="setGeminiKey" value="${esc(db.settings.geminiApiKey || '')}" placeholder="Gemini API Key (AIza...)" />
+              <input type="text" class="input" id="setGeminiKey" value="${esc(db.settings.geminiApiKey || '')}" placeholder="Dán khóa API Gemini vào đây..." />
               <select class="select" id="setGeminiModel">
                 <option value="gemini-2.5-flash" ${(db.settings.geminiModel || 'gemini-2.5-flash') === 'gemini-2.5-flash' ? 'selected' : ''}>gemini-2.5-flash</option>
                 <option value="gemini-2.0-flash" ${db.settings.geminiModel === 'gemini-2.0-flash' ? 'selected' : ''}>gemini-2.0-flash</option>
@@ -2123,7 +2214,7 @@ export default async function handler(req, res) {
             <div class="stack">
               <div class="sub-txt">Dải thông báo chạy đầu trang</div>
               <input type="text" class="input" id="setBannerText" value="${esc(db.settings.bannerText)}" />
-              <div class="sub-txt">Tiêu đề khung gradient Popup Trang Chủ</div>
+              <div class="sub-txt">Tiêu đề khung Popup Trang Chủ</div>
               <input type="text" class="input" id="setPopupHeroHeading" value="${esc(db.settings.popupHeroHeading || '')}" placeholder="Tiêu đề khung banner popup" />
               <div class="sub-txt">Các dòng nội dung trong Popup (mỗi dòng 1 ý)</div>
               <textarea class="textarea" id="setPopupBody" placeholder="Nội dung popup">${esc(db.settings.popupBody || '')}</textarea>
@@ -2133,7 +2224,7 @@ export default async function handler(req, res) {
               </label>
               <button type="button" class="btn-primary" id="saveBannerBtn">Lưu thông báo chính</button>
 
-              <hr style="border:none;border-top:1px solid #E2E8F0;margin:4px 0;" />
+              <hr style="border:none;border-top:1px solid var(--line);margin:4px 0;" />
               <div class="card-title">Thêm hoặc gỡ danh sách thông báo (${anns.length})</div>
               <input type="text" class="input" id="newAnnTitle" placeholder="Tiêu đề thông báo mới" />
               <input type="text" class="input" id="newAnnContent" placeholder="Nội dung thông báo chi tiết" />
@@ -2194,12 +2285,12 @@ export default async function handler(req, res) {
                 `).join('')}
               ` : ''}
 
-              <hr style="border:none;border-top:1px solid #E2E8F0;margin:4px 0;" />
+              <hr style="border:none;border-top:1px solid var(--line);margin:4px 0;" />
               <div class="card-title">Tải ảnh QR &amp; Kết nối SePay</div>
               <div>
                 <div class="sub-txt">Tải ảnh mã QR ngân hàng nhận tiền</div>
                 <input type="file" accept="image/*" id="setQrFile" class="input" style="margin-top:4px;padding:7px;" />
-                ${db.settings.qrImage ? `<img src="${db.settings.qrImage}" alt="QR" style="width:120px;height:120px;margin-top:8px;border-radius:10px;border:1px solid #E2E8F0;object-fit:contain;" />` : ''}
+                ${db.settings.qrImage ? `<img src="${db.settings.qrImage}" alt="QR" style="width:120px;height:120px;margin-top:8px;border-radius:10px;border:1px solid var(--line);object-fit:contain;" />` : ''}
               </div>
               <div class="grid-2">
                 <input type="text" class="input" id="setBankCode" value="${esc(db.settings.bankCode)}" placeholder="Ngân hàng (VD: ACB)" />
@@ -2481,7 +2572,7 @@ export default async function handler(req, res) {
               <div class="job-title" style="font-size:18px;">${esc(u.name)}</div>
               <div class="sub-txt">Vị trí ứng tuyển: <strong>${esc(cv.headline || 'Chưa cập nhật')}</strong> • Khu vực: <strong>${esc(u.province)}</strong></div>
               <div class="sub-txt">SĐT: <strong>${esc(u.phone)}</strong> • Lương mong muốn: <strong class="salary-txt">${esc(cv.expectedSalary || 'Thỏa thuận')}</strong></div>
-              <hr style="border:none;border-top:1px solid #E2E8F0;margin:10px 0;" />
+              <hr style="border:none;border-top:1px solid var(--line);margin:10px 0;" />
               <div class="sub-txt"><strong>Kinh nghiệm:</strong> ${esc(cv.experience || 'Chưa cập nhật')}</div>
               <div class="sub-txt" style="margin-top:6px;"><strong>Kỹ năng:</strong> ${esc(cv.skills || 'Chưa cập nhật')}</div>
               <div class="sub-txt" style="margin-top:6px;"><strong>Mục tiêu nghề nghiệp:</strong> ${esc(cv.summary || 'Chưa cập nhật')}</div>
@@ -2555,15 +2646,6 @@ export default async function handler(req, res) {
       }
 
       function bindViewEvents() {
-        const sIn = document.getElementById('searchInput');
-        if (sIn) {
-          sIn.addEventListener('input', (e) => {
-            db.search = e.target.value;
-            saveData(false);
-            renderMain(true);
-          });
-        }
-
         const pSel = document.getElementById('provinceSelect');
         if (pSel) {
           pSel.addEventListener('change', (e) => {
@@ -3127,7 +3209,7 @@ export default async function handler(req, res) {
         openModal('Nạp tiền VietQR / SePay (VNĐ)', `
           <div class="stack">
             <div style="text-align:center;">
-              <img src="${qrSrc}" alt="QR thanh toán" style="width:196px;height:196px;border-radius:12px;border:1px solid #E2E8F0;object-fit:contain;" />
+              <img src="${qrSrc}" alt="QR thanh toán" style="width:196px;height:196px;border-radius:12px;border:1px solid var(--line);object-fit:contain;" />
             </div>
             <div class="list-item">
               <div class="sub-txt">Ngân hàng: <strong>${esc(db.settings.bankCode)}</strong> • STK: <strong>${esc(db.settings.bankAccount)}</strong></div>
@@ -3144,45 +3226,93 @@ export default async function handler(req, res) {
         `);
       }
 
-      function fallbackBotReply(question) {
+      function buildPlatformContext() {
+        const approvedJobs = db.jobs
+          .filter(j => j.status === 'approved' && j.reports < 2)
+          .slice(0, 12)
+          .map(j => `- ${j.title} | Cty: ${j.company} | Tỉnh: ${j.province} | Lương: ${j.salary} | Ca: ${j.shift || 'Hành chính'}`)
+          .join('\n');
+
+        return [
+          'Nền tảng: VIỆC THẬT VN (tuyển dụng 63 tỉnh thành Việt Nam, 100% VNĐ).',
+          'Quy tắc: Tuyệt đối cảnh giác nếu tin yêu cầu chuyển tiền cọc, phí giữ chỗ, phí đồng phục. Ứng viên tạo CV chuẩn A4 & nộp CV nhanh 1 chạm. Nhà tuyển dụng đăng tin, mở SĐT ứng viên, nạp ví VietQR/SePay.',
+          'Danh sách tin việc làm hiện có trên sàn:\n' + (approvedJobs || 'Chưa có tin.')
+        ].join('\n');
+      }
+
+      function fallbackBotReply(question, reasonNote) {
         const q = question.toLowerCase();
+        const prefix = reasonNote ? `(${reasonNote})\n` : '';
         if (q.includes('lừa đảo') || q.includes('cọc') || q.includes('phí')) {
-          return 'Nghe tin đòi cọc hay phí giữ chỗ là né ngay bạn nhé! Bạn mở mục Chống Lừa Đảo để tra SĐT/STK trước cho yên tâm.';
+          return prefix + 'Nghe tin đòi cọc hay phí giữ chỗ là né ngay bạn nhé! Bạn mở mục Chống Lừa Đảo để tra SĐT/STK trước cho chắc ăn.';
         }
         if (q.includes('cv') || q.includes('tìm việc')) {
-          return 'Bạn qua tab Tài Khoản → đăng ký Người Tìm Việc → vào tab Tạo CV điền hồ sơ rồi bấm Nộp CV nhanh 1 chạm trên tin là xong nè!';
+          return prefix + 'Bạn qua tab Tài Khoản → đăng ký Người Tìm Việc → vào tab Tạo CV điền hồ sơ rồi bấm Nộp CV nhanh 1 chạm ngay trên tin là xong nè!';
         }
         if (q.includes('nạp') || q.includes('vip') || q.includes('tích')) {
-          return 'Nhà tuyển dụng gửi lệnh nạp qua QR/SePay, chờ Admin duyệt cộng ví VNĐ là mở SĐT ứng viên hoặc nâng TOP VIP / Đã xác minh mượt luôn!';
+          return prefix + 'Nhà tuyển dụng gửi lệnh nạp qua QR/SePay, chờ Admin duyệt cộng ví VNĐ là mở SĐT ứng viên hoặc nâng TOP VIP / Đã xác minh mượt luôn!';
         }
-        return 'Mình nghe rõ rồi nè! Trên VIỆC THẬT VN có đủ việc 63 tỉnh/thành, tạo CV chuẩn A4, tính lương Gross–Net và chống lừa đảo 100% VNĐ. Bạn cần hỗ trợ mục nào mình chỉ nhanh cho!';
+        return prefix + 'Mình nghe rõ rồi nè! Trên VIỆC THẬT VN có đủ việc 63 tỉnh/thành, tạo CV chuẩn A4, tính lương Gross–Net và chống lừa đảo 100% VNĐ. Bạn cần hỗ trợ mục nào mình chỉ nhanh cho!';
+      }
+
+      async function callGeminiModel(modelName, apiKey, promptText) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8500);
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              systemInstruction: {
+                parts: [{
+                  text: 'Bạn là Robot AI trợ lý của VIỆC THẬT VN. Trả lời tiếng Việt hoạt ngôn, thân thiện, ngắn gọn (3-5 câu), bám sát dữ liệu việc làm có sẵn trên sàn, không bịa thông tin.'
+                }]
+              },
+              contents: [{ role: 'user', parts: [{ text: promptText }] }],
+              generationConfig: {
+                temperature: 0.7,
+                maxOutputTokens: 320
+              }
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            const errMsg = (data && data.error && data.error.message) || ('HTTP ' + res.status);
+            return { ok: false, error: errMsg };
+          }
+          const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+          if (!txt) return { ok: false, error: 'Phản hồi rỗng' };
+          return { ok: true, text: txt.trim() };
+        } catch (err) {
+          return { ok: false, error: err && err.name === 'AbortError' ? 'Kết nối quá thời gian (chậm mạng)' : 'Lỗi kết nối API' };
+        } finally {
+          clearTimeout(timer);
+        }
       }
 
       async function generateBotReply(question) {
         const apiKey = (db.settings.geminiApiKey || '').trim();
-        const model = (db.settings.geminiModel || 'gemini-2.5-flash').trim();
-        if (!apiKey) return fallbackBotReply(question);
+        if (!apiKey) return fallbackBotReply(question, '');
 
-        try {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [{
-                  text: 'Bạn là Robot AI trợ lý của nền tảng tuyển dụng VIỆC THẬT VN (63 tỉnh thành Việt Nam, giao dịch 100% VNĐ). Hãy trả lời bằng tiếng Việt thật hoạt ngôn, thân thiện, tự nhiên, ngắn gọn rõ ý, có tinh thần hỗ trợ hết mình và nhắc nhở cảnh giác lừa đảo thu phí giữ chỗ khi phù hợp.'
-                }]
-              },
-              contents: [{ role: 'user', parts: [{ text: question }] }]
-            })
-          });
-          const data = await res.json();
-          const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
-          return txt ? txt.trim() : fallbackBotReply(question);
-        } catch (e) {
-          return fallbackBotReply(question);
+        const primaryModel = (db.settings.geminiModel || 'gemini-2.5-flash').trim();
+        const fallbackModel = primaryModel === 'gemini-2.5-flash' ? 'gemini-2.0-flash' : 'gemini-2.5-flash';
+        const recentTurns = db.chatMessages
+          .filter(m => m.text && m.text !== 'Đang nghĩ câu trả lời cho bạn...')
+          .slice(-6)
+          .map(m => `${m.from === 'me' ? 'Khách' : 'Bot'}: ${m.text}`)
+          .join('\n');
+
+        const promptText = `${buildPlatformContext()}\n\nHội thoại gần đây:\n${recentTurns}\n\nCâu hỏi mới của khách: ${question}`;
+
+        let res = await callGeminiModel(primaryModel, apiKey, promptText);
+        if (!res.ok && res.error !== 'Kết nối quá thời gian (chậm mạng)') {
+          res = await callGeminiModel(fallbackModel, apiKey, promptText);
         }
+
+        if (res.ok) return res.text;
+        return fallbackBotReply(question, 'AI đang dùng chế độ nhanh: ' + res.error);
       }
 
       function openBotModal() {
@@ -3217,6 +3347,12 @@ export default async function handler(req, res) {
           if (e.key === 'Enter') sendFn();
         });
       }
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        db.search = e.target.value;
+        saveData(false);
+        renderMain(true);
+      });
 
       document.addEventListener('click', (e) => {
         const actEl = e.target.closest('[data-act]');
@@ -3276,7 +3412,7 @@ export default async function handler(req, res) {
           if (!j) return;
           openModal(j.title, `
             <div class="stack">
-              <div class="meta-line"><strong>${esc(j.company)}</strong> ${j.verified ? verifiedBadge() : ''} ${j.vip ? '<span class="badge-vip">TOP VIP</span>' : ''}</div>
+              <div class="meta-line"><strong>${esc(j.company)}</strong> ${j.verified ? verifiedBadge() : ''} ${j.vip ? '<span class="badge-vip">HOT / VIP</span>' : ''}</div>
               <div class="salary-txt">${esc(j.salary)}</div>
               <div class="sub-txt">Khu vực: <strong>${esc(j.province)}</strong>${j.address ? ' • ' + esc(j.address) : ''}</div>
               ${j.headcount || j.workType || j.shift ? `<div class="sub-txt">${j.headcount ? 'SL: <strong>' + esc(j.headcount) + '</strong> • ' : ''}${j.workType ? esc(j.workType) : ''}${j.shift ? ' • ' + esc(j.shift) : ''}</div>` : ''}

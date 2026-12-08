@@ -870,6 +870,9 @@
 
   <script>
     (function () {
+      const DEFAULT_SUPA_URL = 'https://qwkkabezzeydijumshjc.supabase.co';
+      const DEFAULT_SUPA_KEY = 'sb_publishable_4PV4_A3OGedbS86q22jhmQ_tNszaI2j';
+
       const PROVINCES = [
         'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ',
         'An Giang', 'Bà Rịa - Vũng Tàu', 'Bắc Giang', 'Bắc Kạn', 'Bạc Liêu',
@@ -910,7 +913,7 @@ create policy "vtv_public_all"
   using (true)
   with check (true);`;
 
-      const STORAGE_KEY = 'viec_that_vn_canvas_exact_v1';
+      const STORAGE_KEY = 'viec_that_vn_supa_connected_v1';
 
       const DEFAULT_DATA = {
         tab: 'jobs',
@@ -929,7 +932,7 @@ create policy "vtv_public_all"
         memberSearch: '',
         currentUserId: null,
         popupDismissedSession: false,
-        cloudStatus: 'Chưa cấu hình',
+        cloudStatus: 'Đang kết nối...',
         lastCloudSync: '',
         settings: {
           bannerText: 'VIỆC THẬT VN • Tuyển dụng minh bạch 63 tỉnh/thành • Không thu phí giữ chỗ • Giao dịch 100% VNĐ',
@@ -956,8 +959,8 @@ create policy "vtv_public_all"
           botGreeting: 'Xin chào! Tôi là Robot AI của VIỆC THẬT VN. Bạn cần tìm việc 63 tỉnh/thành, tạo CV, tính lương Gross–Net hay kiểm tra tin lừa đảo cứ nhắn nhé!',
           teleToken: '',
           teleChatId: '',
-          supabaseUrl: '',
-          supabaseKey: '',
+          supabaseUrl: DEFAULT_SUPA_URL,
+          supabaseKey: DEFAULT_SUPA_KEY,
           autoCloudSync: true
         },
         bannedWords: [
@@ -1130,11 +1133,14 @@ create policy "vtv_public_all"
           if (!raw) return cloneDefault();
           const parsed = JSON.parse(raw);
           const base = cloneDefault();
+          const mergedSettings = { ...base.settings, ...(parsed.settings || {}) };
+          if (!mergedSettings.supabaseUrl) mergedSettings.supabaseUrl = DEFAULT_SUPA_URL;
+          if (!mergedSettings.supabaseKey) mergedSettings.supabaseKey = DEFAULT_SUPA_KEY;
           return {
             ...base,
             ...parsed,
             popupDismissedSession: false,
-            settings: { ...base.settings, ...(parsed.settings || {}) },
+            settings: mergedSettings,
             users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : base.users,
             jobs: Array.isArray(parsed.jobs) && parsed.jobs.length ? parsed.jobs : base.jobs
           };
@@ -1145,10 +1151,22 @@ create policy "vtv_public_all"
 
       let db = loadData();
       let autoSyncTimer = null;
+      let isSyncingNow = false;
 
       function nowLabel() {
         const d = new Date();
         return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' ' + d.toLocaleDateString('vi-VN');
+      }
+
+      function mergeById(remoteList, localList) {
+        const map = new Map();
+        (Array.isArray(remoteList) ? remoteList : []).forEach(item => {
+          if (item && item.id) map.set(item.id, item);
+        });
+        (Array.isArray(localList) ? localList : []).forEach(item => {
+          if (item && item.id) map.set(item.id, item);
+        });
+        return Array.from(map.values());
       }
 
       function saveData(shouldAutoSync) {
@@ -1159,8 +1177,8 @@ create policy "vtv_public_all"
         if (shouldAutoSync !== false && db.settings.autoCloudSync && db.settings.supabaseUrl && db.settings.supabaseKey) {
           clearTimeout(autoSyncTimer);
           autoSyncTimer = setTimeout(() => {
-            syncSupabasePush(true);
-          }, 600);
+            syncSupabaseMergeAndPush(true);
+          }, 400);
         }
       }
 
@@ -1282,27 +1300,47 @@ create policy "vtv_public_all"
       }
 
       function getSupabaseClient() {
-        const url = (db.settings.supabaseUrl || '').trim();
-        const key = (db.settings.supabaseKey || '').trim();
+        const url = (db.settings.supabaseUrl || DEFAULT_SUPA_URL).trim();
+        const key = (db.settings.supabaseKey || DEFAULT_SUPA_KEY).trim();
         if (!url || !key || !window.supabase) return null;
         return window.supabase.createClient(url, key);
       }
 
-      async function syncSupabasePush(silent) {
+      async function syncSupabaseMergeAndPush(silent) {
         const client = getSupabaseClient();
         if (!client) {
           db.cloudStatus = 'Chưa cấu hình';
           saveData(false);
           return false;
         }
+        if (isSyncingNow) return false;
+        isSyncingNow = true;
         try {
-          const snapshot = { ...db, popupDismissedSession: false };
+          const { data: existing } = await client.from('vtv_state').select('payload').eq('id', 'main').maybeSingle();
+          const remote = existing && existing.payload ? existing.payload : null;
+
+          if (remote) {
+            db.users = mergeById(remote.users, db.users);
+            db.jobs = mergeById(remote.jobs, db.jobs);
+            db.applications = mergeById(remote.applications, db.applications);
+            db.scamReports = mergeById(remote.scamReports, db.scamReports);
+            db.supportTickets = mergeById(remote.supportTickets, db.supportTickets);
+            db.transactions = mergeById(remote.transactions, db.transactions);
+          }
+
+          const snapshot = {
+            ...db,
+            currentUserId: null,
+            popupDismissedSession: false
+          };
+
           const { error } = await client.from('vtv_state').upsert({
             id: 'main',
             payload: snapshot,
             updated_at: new Date().toISOString()
           });
           if (error) throw error;
+
           db.cloudStatus = 'Đã kết nối';
           db.lastCloudSync = nowLabel();
           saveData(false);
@@ -1313,7 +1351,13 @@ create policy "vtv_public_all"
           saveData(false);
           if (!silent && db.tab === 'account' && isAdmin()) renderMain();
           return false;
+        } finally {
+          isSyncingNow = false;
         }
+      }
+
+      async function syncSupabasePush(silent) {
+        return syncSupabaseMergeAndPush(silent);
       }
 
       async function syncSupabasePull(silent) {
@@ -1323,15 +1367,29 @@ create policy "vtv_public_all"
           saveData(false);
           return false;
         }
+        if (isSyncingNow) return false;
+        isSyncingNow = true;
         try {
-          const { data, error } = await client.from('vtv_state').select('payload').eq('id', 'main').single();
-          if (error || !data || !data.payload) throw error || new Error('Empty payload');
+          const { data, error } = await client.from('vtv_state').select('payload').eq('id', 'main').maybeSingle();
+          if (error) throw error;
+          if (!data || !data.payload) {
+            isSyncingNow = false;
+            return syncSupabaseMergeAndPush(silent);
+          }
           const keepUserId = db.currentUserId;
+          const keepTab = db.tab;
+          const keepSubAdmin = db.subTabAdmin;
+          const keepSubCskh = db.subTabCskh;
+          const keepPopupDismissed = db.popupDismissedSession;
+
           db = {
             ...cloneDefault(),
             ...data.payload,
-            currentUserId: keepUserId || data.payload.currentUserId || null,
-            popupDismissedSession: db.popupDismissedSession,
+            currentUserId: keepUserId || null,
+            tab: keepTab,
+            subTabAdmin: keepSubAdmin,
+            subTabCskh: keepSubCskh,
+            popupDismissedSession: keepPopupDismissed,
             cloudStatus: 'Đã kết nối',
             lastCloudSync: nowLabel()
           };
@@ -1340,8 +1398,9 @@ create policy "vtv_public_all"
           return true;
         } catch (e) {
           db.cloudStatus = 'Lỗi đồng bộ';
-          saveData(false);
           return false;
+        } finally {
+          isSyncingNow = false;
         }
       }
 
@@ -1387,7 +1446,7 @@ create policy "vtv_public_all"
         } else if (user.role === 'employer') {
           right.innerHTML = `
             ${bellHtml}
-            <button type="button" class="wallet-pill" data-act="open-deposit">${fmtVnd(user.wallet)} +</button>
+            <button type="button" class="wallet-chip" data-act="open-deposit">${fmtVnd(user.wallet)} +</button>
             <button type="button" class="user-pill" data-act="go-account">
               ${user.avatar ? `<img class="user-av" src="${user.avatar}" alt="avt"/>` : `<span class="user-av">${esc(user.name.slice(0,1).toUpperCase())}</span>`}
               <span>${esc(user.name.split(' ').slice(-1)[0])}</span>
@@ -1416,7 +1475,7 @@ create policy "vtv_public_all"
         } else {
           tabs.push({ id: 'scam', label: 'Chống Lừa Đảo' });
         }
-        tabs.push({ id: 'account', label: user ? 'Tài Khoản' : 'Tài Khoản' });
+        tabs.push({ id: 'account', label: 'Tài Khoản' });
 
         if (!tabs.some(t => t.id === db.tab)) {
           db.tab = 'jobs';
@@ -2021,7 +2080,7 @@ create policy "vtv_public_all"
               <div class="list-item">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
                   <strong>Trạng thái Cloud Supabase</strong>
-                  <span class="${db.cloudStatus === 'Đã kết nối' ? 'badge-cloud-on' : 'badge-soft'}">${esc(db.cloudStatus || 'Chưa cấu hình')}</span>
+                  <span class="${db.cloudStatus === 'Đã kết nối' ? 'badge-cloud-on' : 'badge-soft'}">${esc(db.cloudStatus || 'Đang kết nối...')}</span>
                 </div>
                 <div class="sub-txt">Lần đồng bộ gần nhất: <strong>${esc(db.lastCloudSync || 'Chưa đồng bộ')}</strong></div>
               </div>
@@ -2035,12 +2094,12 @@ create policy "vtv_public_all"
                 <input type="number" class="input" id="setPriceUnlock" value="${Number(db.settings.priceUnlock)}" placeholder="Giá mở SĐT" />
                 <input type="number" class="input" id="setPriceVip" value="${Number(db.settings.priceVip)}" placeholder="Giá TOP VIP" />
               </div>
-              <input type="text" class="input" id="setSupaUrl" value="${esc(db.settings.supabaseUrl)}" placeholder="Supabase Project URL (https://...supabase.co)" />
-              <input type="password" class="input" id="setSupaKey" value="${esc(db.settings.supabaseKey)}" placeholder="Supabase Anon Key" />
+              <input type="text" class="input" id="setSupaUrl" value="${esc(db.settings.supabaseUrl)}" placeholder="Supabase Project URL" />
+              <input type="text" class="input" id="setSupaKey" value="${esc(db.settings.supabaseKey)}" placeholder="Supabase Publishable / Anon Key" />
 
               <label class="sub-txt" style="display:flex;align-items:center;gap:8px;">
                 <input type="checkbox" id="setAutoCloudSync" ${db.settings.autoCloudSync !== false ? 'checked' : ''} />
-                <span>Tự động đẩy lên Cloud khi có thay đổi</span>
+                <span>Tự động đồng bộ Cloud khi có thay đổi</span>
               </label>
 
               <div class="btn-row">
@@ -2054,7 +2113,7 @@ create policy "vtv_public_all"
                 <button type="button" class="btn-sec" style="flex:1;" id="importJsonBtn">Nhập JSON khôi phục</button>
               </div>
 
-              <div class="sub-txt">SQL tạo bảng <strong>vtv_state</strong> trên Supabase SQL Editor:</div>
+              <div class="sub-txt">Chạy 1 lần trên Supabase SQL Editor để tạo bảng <strong>vtv_state</strong>:</div>
               <textarea class="code-box" readonly id="sqlSchemaBox">${esc(SUPABASE_SQL)}</textarea>
               <button type="button" class="btn-sec" id="copySqlBtn">Sao chép mã SQL</button>
             </div>
@@ -2404,7 +2463,7 @@ create policy "vtv_public_all"
 
         const scamPageSubmitBtn = document.getElementById('scamPageSubmitBtn');
         if (scamPageSubmitBtn) {
-          scamPageSubmitBtn.addEventListener('click', () => {
+          scamPageSubmitBtn.addEventListener('click', async () => {
             const target = document.getElementById('scamPageTarget').value.trim();
             const reason = document.getElementById('scamPageReason').value.trim();
             if (!target || !reason) {
@@ -2412,9 +2471,10 @@ create policy "vtv_public_all"
               return;
             }
             db.scamReports.unshift({ id: 'sc_' + Date.now(), target, reason, status: 'Mới báo cáo' });
-            saveData(true);
+            saveData(false);
+            await syncSupabaseMergeAndPush(true);
             renderMain();
-            toast('Đã thêm vào danh sách cảnh báo');
+            toast('Đã gửi cảnh báo lên hệ thống');
           });
         }
 
@@ -2434,9 +2494,10 @@ create policy "vtv_public_all"
 
         const doLoginBtn = document.getElementById('doLoginBtn');
         if (doLoginBtn) {
-          doLoginBtn.addEventListener('click', () => {
+          doLoginBtn.addEventListener('click', async () => {
             const uname = (document.getElementById('loginUser').value || '').trim();
             const pass = (document.getElementById('loginPass').value || '').trim();
+            await syncSupabasePull(true);
             const found = db.users.find(u => u.username.toLowerCase() === uname.toLowerCase() && u.password === pass);
             if (!found) {
               toast('Sai tên đăng nhập hoặc mật khẩu');
@@ -2456,7 +2517,7 @@ create policy "vtv_public_all"
 
         const doRegBtn = document.getElementById('doRegBtn');
         if (doRegBtn) {
-          doRegBtn.addEventListener('click', () => {
+          doRegBtn.addEventListener('click', async () => {
             if (!db.settings.allowRegister) {
               toast('Hệ thống đang tạm dừng đăng ký mới');
               return;
@@ -2473,7 +2534,15 @@ create policy "vtv_public_all"
               toast('Vui lòng nhập đủ thông tin bắt buộc');
               return;
             }
+
+            doRegBtn.disabled = true;
+            doRegBtn.textContent = 'Đang đồng bộ máy chủ...';
+
+            await syncSupabasePull(true);
+
             if (db.users.some(u => u.username.toLowerCase() === uname.toLowerCase())) {
+              doRegBtn.disabled = false;
+              doRegBtn.textContent = 'Tạo tài khoản';
               toast('Tên đăng nhập đã tồn tại');
               return;
             }
@@ -2506,9 +2575,10 @@ create policy "vtv_public_all"
             db.users.unshift(newUser);
             db.currentUserId = newUser.id;
             db.tab = role === 'seeker' ? 'cv' : 'post';
-            saveData(true);
+            saveData(false);
+            const synced = await syncSupabaseMergeAndPush(true);
             renderMain();
-            toast('Tạo tài khoản thành công');
+            toast(synced ? 'Đã tạo tài khoản & đẩy về máy chủ' : 'Đã tạo tài khoản (đang chờ đồng bộ Cloud)');
           });
         }
 
@@ -2775,21 +2845,21 @@ create policy "vtv_public_all"
             db.settings.bankHolder = document.getElementById('setBankHolder').value.trim();
             db.settings.priceUnlock = Math.max(0, Number(document.getElementById('setPriceUnlock').value || 0));
             db.settings.priceVip = Math.max(0, Number(document.getElementById('setPriceVip').value || 0));
-            db.settings.supabaseUrl = document.getElementById('setSupaUrl').value.trim();
-            db.settings.supabaseKey = document.getElementById('setSupaKey').value.trim();
+            db.settings.supabaseUrl = document.getElementById('setSupaUrl').value.trim() || DEFAULT_SUPA_URL;
+            db.settings.supabaseKey = document.getElementById('setSupaKey').value.trim() || DEFAULT_SUPA_KEY;
             db.settings.autoCloudSync = !!document.getElementById('setAutoCloudSync').checked;
             saveData(false);
-            const ok = await syncSupabasePush(true);
+            const ok = await syncSupabaseMergeAndPush(true);
             renderMain();
-            toast(ok ? 'Đã lưu & kết nối Cloud Supabase' : 'Đã lưu cài đặt thanh toán & Cloud');
+            toast(ok ? 'Đã lưu & kết nối Cloud Supabase' : 'Đã lưu cài đặt (kiểm tra bảng vtv_state)');
           });
         }
 
         const pushCloudBtn = document.getElementById('pushCloudBtn');
         if (pushCloudBtn && isAdmin()) {
           pushCloudBtn.addEventListener('click', async () => {
-            const ok = await syncSupabasePush(false);
-            toast(ok ? 'Đã đẩy dữ liệu lên Supabase' : 'Chưa cấu hình hoặc lỗi kết nối Supabase');
+            const ok = await syncSupabaseMergeAndPush(false);
+            toast(ok ? 'Đã đẩy dữ liệu lên Supabase' : 'Lỗi kết nối hoặc chưa tạo bảng vtv_state');
           });
         }
 
@@ -2797,7 +2867,7 @@ create policy "vtv_public_all"
         if (pullCloudBtn && isAdmin()) {
           pullCloudBtn.addEventListener('click', async () => {
             const ok = await syncSupabasePull(false);
-            toast(ok ? 'Đã kéo dữ liệu từ Supabase' : 'Chưa có dữ liệu hoặc lỗi kết nối Supabase');
+            toast(ok ? 'Đã kéo dữ liệu mới nhất từ Supabase' : 'Chưa có dữ liệu hoặc lỗi kết nối');
           });
         }
 
@@ -3258,9 +3328,13 @@ create policy "vtv_public_all"
       renderMain();
       openHomepagePopup();
 
-      if (db.settings.supabaseUrl && db.settings.supabaseKey) {
+      syncSupabasePull(false);
+      setInterval(() => {
+        const activeTag = document.activeElement && document.activeElement.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+        if (document.getElementById('modalBg').classList.contains('open')) return;
         syncSupabasePull(false);
-      }
+      }, 15000);
     })();
   </script>
 </body>

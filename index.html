@@ -10,13 +10,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #F6F5FB;
+      --bg: #F5F6FA;
       --surface: #FFFFFF;
-      --surface-2: #F3F1FA;
-      --ink: #17153B;
+      --surface-2: #F1F3F9;
+      --ink: #0F172A;
       --ink-sub: #475569;
       --ink-muted: #64748B;
-      --line: #E2E0F0;
+      --line: #E2E8F0;
       --violet: #5B21B6;
       --violet-2: #7C3AED;
       --violet-soft: #EDE9FE;
@@ -33,7 +33,7 @@
       --radius-lg: 16px;
       --radius-md: 12px;
       --radius-sm: 10px;
-      --shadow: 0 4px 16px rgba(91, 33, 182, 0.05);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
 
     * {
@@ -77,19 +77,36 @@
     }
 
     .violet-hero {
+      position: relative;
       background: linear-gradient(135deg, #4C1D95 0%, #5B21B6 55%, #6D28D9 100%);
       color: #FFFFFF;
-      padding: 9px 14px 14px;
+      padding: 8px 12px 14px;
       border-bottom-left-radius: 20px;
       border-bottom-right-radius: 20px;
+      overflow: hidden;
+    }
+
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.14;
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
     }
 
     .marquee-bar {
       font-size: 12px;
       font-weight: 600;
       color: rgba(255, 255, 255, 0.92);
-      padding-bottom: 7px;
-      margin-bottom: 7px;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.16);
       overflow: hidden;
       white-space: nowrap;
@@ -107,42 +124,35 @@
     }
 
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: rgba(91, 33, 182, 0.96);
-      backdrop-filter: blur(10px);
-      color: #FFFFFF;
-      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      padding: 2px 0 8px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       text-align: left;
       min-width: 0;
       color: #FFFFFF;
     }
 
-    .brand-shield {
-      width: 34px;
-      height: 34px;
+    .brand-logo-img {
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.16);
-      color: #FFFFFF;
-      display: grid;
-      place-items: center;
+      object-fit: cover;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
       flex-shrink: 0;
     }
 
     .brand-title {
       font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 800;
       line-height: 1.15;
       white-space: nowrap;
@@ -167,7 +177,7 @@
       height: 36px;
       min-height: 36px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.16);
       color: #FFFFFF;
       display: grid;
       place-items: center;
@@ -203,7 +213,7 @@
     .user-pill {
       height: 36px;
       min-height: 36px;
-      padding: 0 11px;
+      padding: 0 12px;
       border-radius: 999px;
       background: #FFFFFF;
       color: var(--violet);
@@ -230,14 +240,13 @@
     }
 
     .hero-search-pill {
-      margin-top: 6px;
       background: #FFFFFF;
       border-radius: 999px;
-      padding: 3px 14px;
+      padding: 2px 14px;
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 6px 16px rgba(23, 21, 59, 0.14);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
     }
 
     .hero-search-pill input {
@@ -251,7 +260,7 @@
     }
 
     .main {
-      padding: 12px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -316,7 +325,7 @@
       display: flex;
       gap: 6px;
       overflow-x: auto;
-      padding: 6px 0 2px;
+      padding: 6px 0 1px;
     }
 
     .chip {
@@ -342,38 +351,39 @@
       font-weight: 700;
     }
 
-    /* Compact Job Card like CareerLink */
+    /* Ultra-clean Compact Job Card */
     .job-card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 13px;
+      border-radius: 14px;
+      padding: 12px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
     }
 
     .job-card.is-vip {
       border-color: #D8B4FE;
+      background: linear-gradient(180deg, #FAF8FF 0%, #FFFFFF 45%);
     }
 
     .job-row-main {
       display: flex;
       gap: 11px;
-      align-items: flex-start;
+      align-items: center;
     }
 
     .logo-box {
-      width: 52px;
-      height: 52px;
-      border-radius: 10px;
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
       object-fit: cover;
       background: #FFFFFF;
       color: var(--violet);
       border: 1px solid var(--line);
       font-weight: 800;
-      font-size: 14px;
+      font-size: 15px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -384,26 +394,33 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
 
     .job-title {
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 800;
-      line-height: 1.32;
+      line-height: 1.3;
       color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .job-company {
       font-size: 12.5px;
       color: var(--ink-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .pill-strip {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       margin-top: 2px;
     }
 
@@ -431,17 +448,8 @@
       color: var(--amber);
       font-size: 11px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-    }
-
-    .pill-new {
-      background: var(--emerald-soft);
-      color: var(--emerald);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
+      padding: 1px 6px;
+      border-radius: 5px;
     }
 
     .heart-btn {
@@ -450,49 +458,17 @@
       min-height: 34px;
       border-radius: 999px;
       color: var(--violet-2);
+      font-size: 18px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
-    }
-
-    .job-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 4px;
-      border-top: 1px solid #F1EFF9;
-      font-size: 11.5px;
-      color: var(--ink-muted);
-    }
-
-    .job-foot-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .link-act {
-      min-height: 28px;
-      padding: 0 4px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--violet);
-    }
-
-    .link-danger {
-      min-height: 28px;
-      padding: 0 4px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--danger);
     }
 
     .badge-verified {
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      padding: 2px 7px;
+      padding: 1px 7px;
       border-radius: 999px;
       background: var(--verified-bg);
       color: var(--verified);
@@ -826,11 +802,11 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(23, 21, 59, 0.56);
+      background: rgba(15, 23, 42, 0.58);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
     }
 
     .modal-bg.open {
@@ -839,13 +815,13 @@
 
     .modal-box {
       width: 100%;
-      max-width: 480px;
-      max-height: 88vh;
+      max-width: 500px;
+      max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
       border-radius: 20px;
-      padding: 16px;
-      box-shadow: 0 24px 54px rgba(23, 21, 59, 0.28);
+      padding: 15px;
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.28);
     }
 
     .modal-top {
@@ -854,6 +830,7 @@
       justify-content: space-between;
       padding-bottom: 8px;
       margin-bottom: 10px;
+      border-bottom: 1px solid var(--line);
     }
 
     .modal-title {
@@ -894,25 +871,35 @@
       transform: translateX(-50%) translateY(0);
     }
 
+    /* Spacious Chat Box */
     .chat-log {
-      max-height: 250px;
+      height: 360px;
+      max-height: 58vh;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
+      padding: 8px;
+      background: #F8F7FC;
+      border: 1px solid var(--line);
+      border-radius: 14px;
       margin-bottom: 10px;
+      scroll-behavior: smooth;
     }
 
     .msg {
       padding: 10px 13px;
-      border-radius: 13px;
-      font-size: 13.5px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.48;
       max-width: 88%;
       white-space: pre-line;
+      word-break: break-word;
     }
 
     .msg.bot {
-      background: var(--surface-2);
+      background: #FFFFFF;
+      border: 1px solid var(--line);
       align-self: flex-start;
     }
 
@@ -941,32 +928,30 @@
 <body>
   <div class="shell">
     <div class="violet-hero">
-      <div class="marquee-bar">
-        <div class="marquee-track" id="topNotice">VIỆC THẬT VN • Tuyển dụng minh bạch 63 tỉnh/thành • Không thu phí giữ chỗ • Giao dịch 100% VNĐ</div>
-      </div>
+      <img class="hero-bg-img" id="heroBgImg" src="https://cdn.upanhlaylink.com/i/h5GQ040K.png" alt="bg" />
+      <div class="hero-inner">
+        <div class="marquee-bar">
+          <div class="marquee-track" id="topNotice">VIỆC THẬT VN • Tuyển dụng minh bạch 63 tỉnh/thành • Không thu phí giữ chỗ • Giao dịch 100% VNĐ</div>
+        </div>
 
-      <header class="topbar">
-        <button type="button" class="brand" id="goHomeBtn">
-          <div class="brand-shield">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              <path d="m9 12 2 2 4-4"/>
-            </svg>
-          </div>
-          <div>
-            <div class="brand-title">VIỆC THẬT VN</div>
-            <div class="brand-sub" id="heroSubProvince">63 tỉnh/TP • 100% VNĐ</div>
-          </div>
-        </button>
+        <header class="topbar">
+          <button type="button" class="brand" id="goHomeBtn">
+            <img class="brand-logo-img" id="brandLogoImg" src="https://cdn.upanhlaylink.com/i/h5GQ040K.png" alt="VIỆC THẬT VN" />
+            <div>
+              <div class="brand-title">VIỆC THẬT VN</div>
+              <div class="brand-sub" id="heroSubProvince">63 tỉnh/TP • 100% VNĐ</div>
+            </div>
+          </button>
 
-        <div class="header-actions" id="headerRight"></div>
-      </header>
+          <div class="header-actions" id="headerRight"></div>
+        </header>
 
-      <div class="hero-search-pill">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B21B6" stroke-width="2.2">
-          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-        </svg>
-        <input type="text" id="searchInput" placeholder="Tìm vị trí, công ty, khu vực..." />
+        <div class="hero-search-pill">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5B21B6" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Tìm vị trí, công ty, khu vực..." />
+        </div>
       </div>
     </div>
 
@@ -1004,6 +989,7 @@
     (function () {
       const DEFAULT_SUPA_URL = 'https://qwkkabezzeydijumshjc.supabase.co';
       const DEFAULT_SUPA_KEY = 'sb_publishable_4PV4_A3OGedbS86q22jhmQ_tNszaI2j';
+      const DEFAULT_SITE_LOGO = 'https://cdn.upanhlaylink.com/i/h5GQ040K.png';
 
       const PROVINCES = [
         'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Hải Phòng', 'Cần Thơ',
@@ -1052,7 +1038,7 @@ export default async function handler(req, res) {
   return res.status(200).json({ ok: true, accountNumber, transferAmount, content });
 }`;
 
-      const STORAGE_KEY = 'viec_that_vn_compact_clean_v1';
+      const STORAGE_KEY = 'viec_that_vn_clean_v2';
 
       const DEFAULT_DATA = {
         tab: 'jobs',
@@ -1074,6 +1060,7 @@ export default async function handler(req, res) {
         cloudStatus: 'Đang kết nối...',
         lastCloudSync: '',
         settings: {
+          siteLogo: DEFAULT_SITE_LOGO,
           bannerText: 'VIỆC THẬT VN • Tuyển dụng minh bạch 63 tỉnh/thành • Không thu phí giữ chỗ • Giao dịch 100% VNĐ',
           popupEnabled: true,
           popupTitle: 'Thông Báo Trang Chủ',
@@ -1100,7 +1087,7 @@ export default async function handler(req, res) {
           supportZalo: '0339498650',
           supportTele: 'https://t.me/vietanhenter',
           supportGroup: 'https://t.me/vietanhenter',
-          botGreeting: 'Ê chào bạn! Mình là Robot AI của VIỆC THẬT VN đây. Cần tìm việc, tạo CV, tính lương hay soi tin gì cứ nhắn mình!',
+          botGreeting: 'Ê chào bạn! Mình là Robot AI của VIỆC THẬT VN đây. Cần tìm việc, tạo CV, tính lương hay gặp Admin hỗ trợ cứ nhắn mình!',
           geminiApiKey: '',
           geminiModel: 'gemini-2.5-flash',
           teleToken: '',
@@ -1312,7 +1299,7 @@ export default async function handler(req, res) {
           { id: 't1', title: 'Khởi tạo ví trải nghiệm', amount: 150000, time: 'Hôm nay' }
         ],
         chatMessages: [
-          { from: 'bot', text: 'Ê chào bạn! Mình là Robot AI của VIỆC THẬT VN đây. Cần tìm việc, tạo CV, tính lương hay soi tin gì cứ nhắn mình!' }
+          { from: 'bot', text: 'Ê chào bạn! Mình là Robot AI của VIỆC THẬT VN đây. Cần tìm việc, tạo CV, tính lương hay gặp Admin hỗ trợ cứ nhắn mình!' }
         ]
       };
 
@@ -1329,6 +1316,7 @@ export default async function handler(req, res) {
           const mergedSettings = { ...base.settings, ...(parsed.settings || {}) };
           if (!mergedSettings.supabaseUrl) mergedSettings.supabaseUrl = DEFAULT_SUPA_URL;
           if (!mergedSettings.supabaseKey) mergedSettings.supabaseKey = DEFAULT_SUPA_KEY;
+          if (!mergedSettings.siteLogo) mergedSettings.siteLogo = DEFAULT_SITE_LOGO;
           return {
             ...base,
             ...parsed,
@@ -1421,11 +1409,7 @@ export default async function handler(req, res) {
       }
 
       function verifiedBadge() {
-        return `
-          <button type="button" class="badge-verified" data-act="verify-info">
-            <span>✓ Xác minh</span>
-          </button>
-        `;
+        return `<span class="badge-verified">✓ Xác minh</span>`;
       }
 
       function compressImage(file, maxW, quality) {
@@ -1631,6 +1615,12 @@ export default async function handler(req, res) {
       }
 
       function renderHeaderAndNav() {
+        const logoSrc = db.settings.siteLogo || DEFAULT_SITE_LOGO;
+        const brandImg = document.getElementById('brandLogoImg');
+        const bgImg = document.getElementById('heroBgImg');
+        if (brandImg && brandImg.src !== logoSrc) brandImg.src = logoSrc;
+        if (bgImg && bgImg.src !== logoSrc) bgImg.src = logoSrc;
+
         document.getElementById('topNotice').textContent = db.settings.bannerText || DEFAULT_DATA.settings.bannerText;
         document.getElementById('heroSubProvince').textContent = db.province === 'ALL' ? '63 tỉnh/TP • 100% VNĐ' : (db.province + ' • 100% VNĐ');
 
@@ -1708,8 +1698,11 @@ export default async function handler(req, res) {
         const j = db.jobs.find(x => x.id === jobId);
         if (!j) return;
         const user = getCurrentUser();
+        const adminMode = isAdmin();
+        const cskhMode = hasCskhAccess();
         const alreadyApplied = !!(user && db.applications.some(a => a.jobId === j.id && a.seekerId === user.id));
         const isSaved = db.savedJobIds.includes(j.id);
+        const appCount = db.applications.filter(a => a.jobId === j.id).length;
         const mapTarget = (j.mapQuery || j.address || `${j.province}, Việt Nam`).trim();
         const gmapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapTarget)}`;
         const embedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(mapTarget)}&output=embed`;
@@ -1722,7 +1715,7 @@ export default async function handler(req, res) {
                 : `<div class="logo-box">${esc((j.company || 'VT').slice(0, 2).toUpperCase())}</div>`
               }
               <div class="job-body">
-                <div class="job-title">${esc(j.title)}</div>
+                <div class="job-title" style="-webkit-line-clamp:unset;">${esc(j.title)}</div>
                 <div class="job-company"><strong>${esc(j.company)}</strong></div>
                 <div class="pill-strip">
                   <span class="pill-salary">${esc(j.salary)}</span>
@@ -1787,18 +1780,27 @@ export default async function handler(req, res) {
               <strong>Ứng tuyển an toàn:</strong> VIỆC THẬT VN không thu phí của ứng viên. Tuyệt đối không chuyển tiền cọc hay phí giữ chỗ khi đi phỏng vấn.
             </div>
 
-            <div class="grid-2">
-              <button type="button" class="${alreadyApplied ? 'btn-ok' : 'btn-primary'}" data-act="quick-cv" data-id="${j.id}">${alreadyApplied ? '✓ Đã nộp đơn' : 'Nộp đơn ngay'}</button>
-              <button type="button" class="btn-sec" data-act="save-job" data-id="${j.id}">${isSaved ? '✓ Đã lưu' : '♡ Lưu'}</button>
+            <div class="btn-row">
+              <button type="button" class="${alreadyApplied ? 'btn-ok' : 'btn-primary'}" style="flex:1;" data-act="quick-cv" data-id="${j.id}">${alreadyApplied ? '✓ Đã nộp đơn' : 'Nộp đơn ngay'}</button>
+              <button type="button" class="btn-sec" data-act="save-job" data-id="${j.id}">${isSaved ? '♥ Đã lưu' : '♡ Lưu'}</button>
+              <button type="button" class="btn-danger" data-act="report-job" data-id="${j.id}">Báo cáo</button>
             </div>
+
+            ${cskhMode ? `
+              <div class="btn-row">
+                <button type="button" class="btn-sec" data-act="adm-approve" data-id="${j.id}">${j.status === 'approved' ? 'Đã duyệt' : 'Duyệt tin'}</button>
+                <button type="button" class="btn-sec" data-act="view-job-apps" data-id="${j.id}">CV (${appCount})</button>
+                ${adminMode ? `<button type="button" class="btn-sec" data-act="adm-vip" data-id="${j.id}">${j.vip ? 'Gỡ VIP' : 'Gắn VIP'}</button>` : ''}
+                ${adminMode ? `<button type="button" class="btn-sec" data-act="adm-ver" data-id="${j.id}">${j.verified ? 'Gỡ tích' : 'Cấp tích'}</button>` : ''}
+                ${adminMode ? `<button type="button" class="btn-danger" data-act="adm-del-job" data-id="${j.id}">Xóa</button>` : ''}
+              </div>
+            ` : ''}
           </div>
         `);
       }
 
       function renderJobsView() {
-        const adminMode = isAdmin();
         const cskhMode = hasCskhAccess();
-        const user = getCurrentUser();
         const q = (db.search || '').trim().toLowerCase();
         const quickProvinces = ['ALL', 'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Bình Dương', 'Bắc Ninh'];
 
@@ -1830,16 +1832,6 @@ export default async function handler(req, res) {
                 ${INDUSTRIES.map(ind => `<option value="${esc(ind)}" ${db.industry === ind ? 'selected' : ''}>${esc(ind)}</option>`).join('')}
               </select>
             </div>
-            <div class="grid-2" style="margin-top:8px;">
-              <select class="select" id="salarySelect">
-                <option value="0" ${Number(db.salaryMin) === 0 ? 'selected' : ''}>Mức lương: Tất cả</option>
-                <option value="7000000" ${Number(db.salaryMin) === 7000000 ? 'selected' : ''}>Từ 7.000.000đ</option>
-                <option value="9000000" ${Number(db.salaryMin) === 9000000 ? 'selected' : ''}>Từ 9.000.000đ</option>
-                <option value="12000000" ${Number(db.salaryMin) === 12000000 ? 'selected' : ''}>Từ 12.000.000đ</option>
-              </select>
-              <button type="button" class="btn-sec" data-act="open-gross-net">Tính lương Gross–Net</button>
-            </div>
-
             <div class="chip-row">
               ${quickProvinces.map(p => `
                 <button type="button" class="chip ${db.province === p ? 'active' : ''}" data-act="pick-prov" data-prov="${esc(p)}">
@@ -1848,65 +1840,35 @@ export default async function handler(req, res) {
               `).join('')}
               <button type="button" class="chip ${db.verifiedOnly ? 'active' : ''}" data-act="toggle-ver-filter">Xác minh</button>
               <button type="button" class="chip ${db.savedOnly ? 'active' : ''}" data-act="toggle-saved-filter">Đã lưu (${db.savedJobIds.length})</button>
-              <button type="button" class="chip" data-act="set-tab" data-tab="scam">Chống lừa đảo</button>
+              <button type="button" class="chip" data-act="open-gross-net">Tính lương</button>
             </div>
           </div>
 
           ${jobs.length === 0 ? `
             <div class="card"><div class="sub-txt">Không có tin phù hợp với bộ lọc hiện tại.</div></div>
           ` : jobs.map(j => {
-            const alreadyApplied = !!(user && db.applications.some(a => a.jobId === j.id && a.seekerId === user.id));
             const isSaved = db.savedJobIds.includes(j.id);
-            const appCount = db.applications.filter(a => a.jobId === j.id).length;
-            const mapTarget = (j.mapQuery || j.address || `${j.province}, Việt Nam`).trim();
-            const gmapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapTarget)}`;
             return `
               <article class="job-card ${j.vip ? 'is-vip' : ''}">
                 <div class="job-row-main">
-                  ${j.logo
-                    ? `<img class="logo-box" src="${j.logo}" alt="logo"/>`
-                    : `<div class="logo-box">${esc((j.company || 'VT').slice(0, 2).toUpperCase())}</div>`
-                  }
-                  <div class="job-body">
-                    <div class="pill-strip">
-                      ${j.vip ? '<span class="pill-hot">⚡ Tuyển gấp</span>' : '<span class="pill-new">✦ Mới</span>'}
-                      ${j.verified ? verifiedBadge() : ''}
-                    </div>
-                    <div class="job-title" data-act="view-job" data-id="${j.id}" style="cursor:pointer;">${esc(j.title)}</div>
-                    <div class="job-company">${esc(j.company)}</div>
+                  <div data-act="view-job" data-id="${j.id}" style="cursor:pointer;">
+                    ${j.logo
+                      ? `<img class="logo-box" src="${j.logo}" alt="logo"/>`
+                      : `<div class="logo-box">${esc((j.company || 'VT').slice(0, 2).toUpperCase())}</div>`
+                    }
+                  </div>
+                  <div class="job-body" data-act="view-job" data-id="${j.id}" style="cursor:pointer;">
+                    <div class="job-title">${j.vip ? '<span class="pill-hot">⚡ Gấp</span> ' : ''}${esc(j.title)}</div>
+                    <div class="job-company">${esc(j.company)} ${j.verified ? '• ✓' : ''}</div>
                     <div class="pill-strip">
                       <span class="pill-salary">${esc(j.salary)}</span>
-                      <span class="pill-meta">◎ ${esc(j.province)}${j.address ? ' • ' + esc(j.address) : ''}</span>
-                    </div>
-                    <div class="pill-strip">
-                      <span class="pill-meta">◔ ${esc(j.experience || 'Mọi kinh nghiệm')}</span>
-                      ${j.deadlineDays ? `<span class="pill-meta">Còn ${esc(j.deadlineDays)}</span>` : ''}
+                      <span class="pill-meta">${esc(j.province)}</span>
                     </div>
                   </div>
                   <button type="button" class="heart-btn" data-act="save-job" data-id="${j.id}" title="Lưu tin">
                     ${isSaved ? '♥' : '♡'}
                   </button>
                 </div>
-
-                <div class="job-foot">
-                  <span>${alreadyApplied ? '✓ Đã nộp CV' : 'Nộp CV 1 chạm'}</span>
-                  <div class="job-foot-actions">
-                    <button type="button" class="link-act" data-act="quick-cv" data-id="${j.id}">${alreadyApplied ? 'Đã nộp' : 'Nộp đơn'}</button>
-                    <button type="button" class="link-act" data-act="view-job" data-id="${j.id}">Chi tiết</button>
-                    <a class="link-act" style="text-decoration:none;display:inline-flex;align-items:center;" target="_blank" rel="noopener" href="${gmapLink}">Maps</a>
-                    <button type="button" class="link-danger" data-act="report-job" data-id="${j.id}">Báo cáo</button>
-                  </div>
-                </div>
-
-                ${cskhMode ? `
-                  <div class="btn-row">
-                    <button type="button" class="btn-sec" data-act="adm-approve" data-id="${j.id}">${j.status === 'approved' ? 'Đã duyệt' : 'Duyệt tin'}</button>
-                    <button type="button" class="btn-sec" data-act="view-job-apps" data-id="${j.id}">CV (${appCount})</button>
-                    ${adminMode ? `<button type="button" class="btn-sec" data-act="adm-vip" data-id="${j.id}">${j.vip ? 'Gỡ VIP' : 'Gắn VIP'}</button>` : ''}
-                    ${adminMode ? `<button type="button" class="btn-sec" data-act="adm-ver" data-id="${j.id}">${j.verified ? 'Gỡ tích' : 'Cấp tích'}</button>` : ''}
-                    ${adminMode ? `<button type="button" class="btn-danger" data-act="adm-del-job" data-id="${j.id}">Xóa</button>` : ''}
-                  </div>
-                ` : ''}
               </article>
             `;
           }).join('')}
@@ -2234,7 +2196,7 @@ export default async function handler(req, res) {
           { id: 'members', label: 'Thành viên & CSKH' },
           { id: 'bot', label: 'Chat bot + tele' },
           { id: 'support', label: 'Liên hệ hỗ trợ' },
-          { id: 'notify', label: 'Thông báo' },
+          { id: 'notify', label: 'Logo & Thông báo' },
           { id: 'payment', label: 'Thanh toán & Cloud' }
         ];
 
@@ -2386,6 +2348,14 @@ export default async function handler(req, res) {
           const anns = db.announcements || [];
           bodyHtml = `
             <div class="stack">
+              <div class="card-title">Logo thương hiệu &amp; Nền đầu trang</div>
+              <input type="text" class="input" id="setSiteLogoUrl" value="${esc(db.settings.siteLogo || DEFAULT_SITE_LOGO)}" placeholder="Link ảnh Logo VIỆC THẬT VN" />
+              <div>
+                <div class="sub-txt">Hoặc tải ảnh Logo mới từ máy:</div>
+                <input type="file" accept="image/*" id="setSiteLogoFile" class="input" style="margin-top:4px;padding:7px;" />
+              </div>
+
+              <hr style="border:none;border-top:1px solid var(--line);margin:4px 0;" />
               <div class="sub-txt">Dải thông báo chạy đầu trang</div>
               <input type="text" class="input" id="setBannerText" value="${esc(db.settings.bannerText)}" />
               <div class="sub-txt">Tiêu đề khung Popup Trang Chủ</div>
@@ -2396,7 +2366,7 @@ export default async function handler(req, res) {
                 <input type="checkbox" id="setPopupEnabled" ${db.settings.popupEnabled ? 'checked' : ''} />
                 <span>Bật popup thông báo khi mở trang chủ</span>
               </label>
-              <button type="button" class="btn-primary" id="saveBannerBtn">Lưu thông báo chính</button>
+              <button type="button" class="btn-primary" id="saveBannerBtn">Lưu Logo &amp; Thông báo</button>
 
               <hr style="border:none;border-top:1px solid var(--line);margin:4px 0;" />
               <div class="card-title">Thêm hoặc gỡ danh sách thông báo (${anns.length})</div>
@@ -2837,15 +2807,6 @@ export default async function handler(req, res) {
           });
         }
 
-        const salSel = document.getElementById('salarySelect');
-        if (salSel) {
-          salSel.addEventListener('change', (e) => {
-            db.salaryMin = Number(e.target.value || 0);
-            saveData(false);
-            renderMain();
-          });
-        }
-
         const scamPageSearch = document.getElementById('scamPageSearch');
         if (scamPageSearch) {
           scamPageSearch.addEventListener('input', () => {
@@ -3273,7 +3234,14 @@ export default async function handler(req, res) {
 
         const saveBannerBtn = document.getElementById('saveBannerBtn');
         if (saveBannerBtn && isAdmin()) {
-          saveBannerBtn.addEventListener('click', () => {
+          saveBannerBtn.addEventListener('click', async () => {
+            const urlInput = document.getElementById('setSiteLogoUrl').value.trim();
+            if (urlInput) db.settings.siteLogo = urlInput;
+            const logoFile = document.getElementById('setSiteLogoFile');
+            if (logoFile && logoFile.files && logoFile.files[0]) {
+              db.settings.siteLogo = await compressImage(logoFile.files[0], 300, 0.8);
+            }
+
             db.settings.bannerText = document.getElementById('setBannerText').value.trim();
             db.settings.popupHeroHeading = document.getElementById('setPopupHeroHeading').value.trim();
             db.settings.popupBody = document.getElementById('setPopupBody').value.trim();
@@ -3281,7 +3249,7 @@ export default async function handler(req, res) {
             db.popupDismissedSession = false;
             saveData(true);
             renderHeaderAndNav();
-            toast('Đã cập nhật thông báo chính');
+            toast('Đã cập nhật Logo & Thông báo');
           });
         }
 
@@ -3422,10 +3390,21 @@ export default async function handler(req, res) {
         return /(hôm nay|ngày mấy|mấy tây|thứ mấy|ngày bao nhiêu)/i.test(question);
       }
 
+      function asksAdminSupport(question) {
+        return /(gặp admin|gặp cskh|liên hệ admin|liên hệ hỗ trợ|hỗ trợ|zalo|telegram|nhóm|tư vấn viên|người thật)/i.test(question);
+      }
+
+      function supportLinksBlock() {
+        const zalo = db.settings.supportZalo || '0339498650';
+        const tele = db.settings.supportTele || 'https://t.me/vietanhenter';
+        const grp = db.settings.supportGroup || tele;
+        return `\n• Hotline / Zalo Admin: ${zalo}\n• Telegram hỗ trợ: ${tele}\n• Nhóm cộng đồng: ${grp}`;
+      }
+
       function buildPlatformContext(question) {
         const parts = [
           'Nền tảng: VIỆC THẬT VN (tuyển dụng 63 tỉnh thành Việt Nam, 100% VNĐ).',
-          'Chức năng: tìm việc 63 tỉnh/thành, tạo CV & in CV A4, nộp CV nhanh, nhà tuyển dụng đăng tin kèm ảnh & Google Maps, mở SĐT ứng viên, nạp ví VietQR/SePay, tra cứu tin lừa đảo, tính lương Gross–Net.'
+          `Kênh liên hệ Admin/CSKH: Zalo/Hotline ${db.settings.supportZalo || '0339498650'}, Telegram ${db.settings.supportTele || 'https://t.me/vietanhenter'}, Nhóm cộng đồng ${db.settings.supportGroup || 'https://t.me/vietanhenter'}.`
         ];
 
         if (asksDate(question)) {
@@ -3451,6 +3430,9 @@ export default async function handler(req, res) {
       function fallbackBotReply(question, reasonNote) {
         const q = question.toLowerCase();
         const prefix = reasonNote ? `(${reasonNote})\n` : '';
+        if (asksAdminSupport(question)) {
+          return prefix + 'Bạn bấm thẳng các nút Zalo / Telegram / Nhóm ngay bên dưới khung chat để gặp Admin & CSKH hỗ trợ trực tiếp nhé:' + supportLinksBlock();
+        }
         if (asksDate(question)) {
           const nowStr = new Date().toLocaleDateString('vi-VN', {
             weekday: 'long',
@@ -3469,7 +3451,7 @@ export default async function handler(req, res) {
         if (q.includes('nạp') || q.includes('vip') || q.includes('tích')) {
           return prefix + 'Nhà tuyển dụng gửi lệnh nạp qua QR/SePay, chờ Admin duyệt cộng ví là mở SĐT hoặc nâng VIP mượt luôn!';
         }
-        return prefix + 'Mình nghe rồi nè! Bạn cần hỏi việc làm, CV, nạp tiền hay gì cứ nói thẳng nhé.';
+        return prefix + 'Mình nghe rồi nè! Bạn cần hỏi việc làm, CV, nạp tiền hay gặp Admin hỗ trợ cứ nhắn thẳng nhé.';
       }
 
       async function callGeminiModel(modelName, apiKey, promptText) {
@@ -3484,7 +3466,7 @@ export default async function handler(req, res) {
             body: JSON.stringify({
               systemInstruction: {
                 parts: [{
-                  text: 'Bạn là trợ lý Robot AI của VIỆC THẬT VN. Trả lời tiếng Việt hoạt ngôn, tự nhiên, bắt nhịp trực tiếp, ngắn gọn rõ ý như đang trò chuyện. Chỉ nhắc tới ngày tháng khi người dùng hỏi về ngày/thứ; với các câu hỏi khác hãy trả lời thẳng vào đúng nội dung người dùng hỏi.'
+                  text: 'Bạn là trợ lý Robot AI của VIỆC THẬT VN. Trả lời tiếng Việt hoạt ngôn, tự nhiên, bắt nhịp trực tiếp, ngắn gọn rõ ý như đang trò chuyện. Nếu khách hỏi gặp Admin/CSKH/liên hệ hỗ trợ thì luôn đưa kèm đầy đủ SĐT Zalo và link Telegram/Nhóm hỗ trợ. Chỉ nhắc tới ngày tháng khi người dùng hỏi về ngày/thứ.'
                 }]
               },
               contents: [{ role: 'user', parts: [{ text: promptText }] }],
@@ -3522,20 +3504,41 @@ export default async function handler(req, res) {
 
         const promptText = `${buildPlatformContext(question)}\n\nTin nhắn gần đây:\n${recentTurns}\n\nCâu hỏi hiện tại: ${question}`;
         const res = await callGeminiModel(activeModel, apiKey, promptText);
-        if (res.ok) return res.text;
+        if (res.ok) {
+          if (asksAdminSupport(question) && !res.text.includes('t.me') && !res.text.includes(db.settings.supportZalo || '0339498650')) {
+            return res.text + supportLinksBlock();
+          }
+          return res.text;
+        }
         return fallbackBotReply(question, 'Chế độ nhanh: ' + res.error);
       }
 
       function openBotModal() {
+        const zalo = db.settings.supportZalo || '0339498650';
+        const tele = db.settings.supportTele || 'https://t.me/vietanhenter';
+        const grp = db.settings.supportGroup || tele;
+
         openModal('Trợ Lý Robot AI', `
           <div class="chat-log" id="botChatLog">
             ${db.chatMessages.map(m => `<div class="msg ${m.from === 'me' ? 'me' : 'bot'}">${esc(m.text)}</div>`).join('')}
           </div>
+          <div class="chip-row" style="margin-bottom:8px;">
+            <a class="chip active" style="text-decoration:none;" href="tel:${esc(zalo)}">Zalo Admin: ${esc(zalo)}</a>
+            <a class="chip active" style="text-decoration:none;" target="_blank" rel="noopener" href="${esc(tele)}">Telegram Admin</a>
+            <a class="chip" style="text-decoration:none;" target="_blank" rel="noopener" href="${esc(grp)}">Nhóm hỗ trợ</a>
+          </div>
           <div class="btn-row">
-            <input type="text" class="input" id="botQuestionIn" style="flex:1;" placeholder="Hỏi Robot AI bất kỳ điều gì..." />
+            <input type="text" class="input" id="botQuestionIn" style="flex:1;" placeholder="Nhắn cho Robot AI..." />
             <button type="button" class="btn-primary" id="sendBotQuestionBtn">Gửi</button>
           </div>
         `);
+
+        const logEl = document.getElementById('botChatLog');
+        if (logEl) {
+          requestAnimationFrame(() => {
+            logEl.scrollTop = logEl.scrollHeight;
+          });
+        }
 
         const sendFn = async () => {
           const inp = document.getElementById('botQuestionIn');
@@ -3683,6 +3686,7 @@ export default async function handler(req, res) {
           if (!j) return;
           j.reports = (j.reports || 0) + 1;
           saveData(true);
+          closeModal();
           renderMain();
           toast(j.reports >= 2 ? 'Tin đã tự động ẩn do nhiều báo cáo' : 'Đã ghi nhận báo cáo tin đăng');
         } else if (act === 'unlock-cand') {
@@ -3895,6 +3899,7 @@ export default async function handler(req, res) {
         } else if (act === 'adm-del-job' && isAdmin()) {
           db.jobs = db.jobs.filter(x => x.id !== id);
           saveData(true);
+          closeModal();
           renderMain();
           toast('Đã xóa tin');
         } else if (act === 'adm-money' && isAdmin()) {
@@ -3950,4 +3955,3 @@ export default async function handler(req, res) {
   </script>
 </body>
 </html>
-k

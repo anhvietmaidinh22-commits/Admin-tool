@@ -735,48 +735,36 @@
       color: var(--primary);
     }
 
-    /* Animated Bouncing Mascot FAB */
+    /* Standalone Cutout Robot Mascot FAB */
     @keyframes botMascotFloat {
       0%, 100% {
         transform: translateY(0px) rotate(0deg) scale(1);
       }
       25% {
-        transform: translateY(-9px) rotate(-5deg) scale(1.04);
+        transform: translateY(-10px) rotate(-5deg) scale(1.04);
       }
       50% {
         transform: translateY(-2px) rotate(3deg) scale(1);
       }
       75% {
-        transform: translateY(-7px) rotate(5deg) scale(1.03);
-      }
-    }
-
-    @keyframes botPulseRing {
-      0% {
-        box-shadow: 0 8px 20px rgba(13, 91, 181, 0.28), 0 0 0 0 rgba(22, 119, 255, 0.45);
-      }
-      70% {
-        box-shadow: 0 12px 26px rgba(13, 91, 181, 0.34), 0 0 0 12px rgba(22, 119, 255, 0);
-      }
-      100% {
-        box-shadow: 0 8px 20px rgba(13, 91, 181, 0.28), 0 0 0 0 rgba(22, 119, 255, 0);
+        transform: translateY(-8px) rotate(5deg) scale(1.03);
       }
     }
 
     .bot-fab {
       position: fixed;
-      right: 14px;
-      bottom: 76px;
+      right: 10px;
+      bottom: 72px;
       z-index: 35;
-      width: 60px;
-      height: 60px;
-      border-radius: 999px;
-      background: #FFFFFF;
-      border: 2.5px solid #1677FF;
-      padding: 2px;
+      width: 74px;
+      height: 74px;
+      background: transparent;
+      border: none;
+      padding: 0;
       display: grid;
       place-items: center;
-      animation: botMascotFloat 2.6s ease-in-out infinite, botPulseRing 2.6s infinite;
+      filter: drop-shadow(0 8px 14px rgba(13, 91, 181, 0.32));
+      animation: botMascotFloat 2.6s ease-in-out infinite;
     }
 
     .bot-fab:hover {
@@ -787,20 +775,25 @@
     .bot-fab-img {
       width: 100%;
       height: 100%;
-      border-radius: 999px;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
+      background: transparent;
+    }
+
+    .bot-fab-img.blend-fallback {
+      mix-blend-mode: multiply;
     }
 
     .bot-dot {
       position: absolute;
-      top: 1px;
-      right: 1px;
-      width: 12px;
-      height: 12px;
+      top: 5px;
+      right: 7px;
+      width: 11px;
+      height: 11px;
       border-radius: 999px;
       background: #10B981;
       border: 2px solid #FFFFFF;
+      z-index: 2;
     }
 
     .bottom-nav {
@@ -1075,7 +1068,7 @@ export default async function handler(req, res) {
   return res.status(200).json({ ok: true, accountNumber, transferAmount, content });
 }`;
 
-      const STORAGE_KEY = 'viec_that_vn_ocean_mascot_v1';
+      const STORAGE_KEY = 'viec_that_vn_cutout_bot_v1';
 
       const DEFAULT_DATA = {
         tab: 'jobs',
@@ -1374,6 +1367,8 @@ export default async function handler(req, res) {
       let db = loadData();
       let autoSyncTimer = null;
       let isSyncingNow = false;
+      let cachedBotCutoutUrl = '';
+      let cachedBotSourceUrl = '';
 
       function nowLabel() {
         const d = new Date();
@@ -1484,6 +1479,50 @@ export default async function handler(req, res) {
           reader.onerror = () => resolve('');
           reader.readAsDataURL(file);
         });
+      }
+
+      function applyBotCutout(url, imgEl) {
+        if (!url || !imgEl) return;
+        if (cachedBotSourceUrl === url && cachedBotCutoutUrl) {
+          imgEl.classList.remove('blend-fallback');
+          imgEl.src = cachedBotCutoutUrl;
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = frame.data;
+            const bgR = d[0], bgG = d[1], bgB = d[2];
+            for (let i = 0; i < d.length; i += 4) {
+              const r = d[i], g = d[i + 1], b = d[i + 2];
+              const diff = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+              if (diff < 55 || (r > 235 && g > 235 && b > 235)) {
+                d[i + 3] = 0;
+              }
+            }
+            ctx.putImageData(frame, 0, 0);
+            const pngUrl = canvas.toDataURL('image/png');
+            cachedBotSourceUrl = url;
+            cachedBotCutoutUrl = pngUrl;
+            imgEl.classList.remove('blend-fallback');
+            imgEl.src = pngUrl;
+          } catch (e) {
+            imgEl.classList.add('blend-fallback');
+            imgEl.src = url;
+          }
+        };
+        img.onerror = () => {
+          imgEl.classList.add('blend-fallback');
+          imgEl.src = url;
+        };
+        img.src = url;
       }
 
       function openModal(title, html) {
@@ -1674,7 +1713,7 @@ export default async function handler(req, res) {
         const botImg = document.getElementById('botFabImg');
         if (brandImg && brandImg.src !== logoSrc) brandImg.src = logoSrc;
         if (bgImg && bgImg.src !== logoSrc) bgImg.src = logoSrc;
-        if (botImg && botImg.src !== botSrc) botImg.src = botSrc;
+        if (botImg) applyBotCutout(botSrc, botImg);
 
         document.getElementById('topNotice').textContent = db.settings.bannerText || DEFAULT_DATA.settings.bannerText;
         document.getElementById('heroSubProvince').textContent = db.province === 'ALL' ? '63 tỉnh/TP • 100% VNĐ' : (db.province + ' • 100% VNĐ');
@@ -3263,7 +3302,11 @@ export default async function handler(req, res) {
             db.settings.geminiApiKey = document.getElementById('setGeminiKey').value.trim();
             db.settings.geminiModel = document.getElementById('setGeminiModel').value;
             const botAv = document.getElementById('setBotAvatarUrl').value.trim();
-            if (botAv) db.settings.botAvatar = botAv;
+            if (botAv) {
+              db.settings.botAvatar = botAv;
+              cachedBotCutoutUrl = '';
+              cachedBotSourceUrl = '';
+            }
             db.settings.botGreeting = document.getElementById('setBotGreeting').value.trim();
             db.settings.teleToken = document.getElementById('setTeleToken').value.trim();
             db.settings.teleChatId = document.getElementById('setTeleChat').value.trim();
@@ -3591,10 +3634,10 @@ export default async function handler(req, res) {
         const zalo = db.settings.supportZalo || '0339498650';
         const tele = db.settings.supportTele || 'https://t.me/vietanhenter';
         const grp = db.settings.supportGroup || tele;
-        const botSrc = db.settings.botAvatar || DEFAULT_BOT_AVATAR;
+        const botSrc = cachedBotCutoutUrl || db.settings.botAvatar || DEFAULT_BOT_AVATAR;
 
         openModal(
-          `<img src="${esc(botSrc)}" alt="AI" style="width:26px;height:26px;border-radius:999px;object-fit:cover;"/><span>Trợ Lý Robot AI</span>`,
+          `<img src="${esc(botSrc)}" alt="AI" style="width:28px;height:28px;object-fit:contain;"/><span>Trợ Lý Robot AI</span>`,
           `
           <div class="chat-log" id="botChatLog">
             ${db.chatMessages.map(m => `<div class="msg ${m.from === 'me' ? 'me' : 'bot'}">${esc(m.text)}</div>`).join('')}

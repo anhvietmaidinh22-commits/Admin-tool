@@ -735,7 +735,6 @@
       color: var(--primary);
     }
 
-    /* Standalone Cutout Robot Mascot FAB */
     @keyframes botMascotFloat {
       0%, 100% {
         transform: translateY(0px) rotate(0deg) scale(1);
@@ -944,6 +943,14 @@
       align-self: flex-end;
     }
 
+    .bill-thumb {
+      width: 112px;
+      height: 84px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--line);
+    }
+
     .a4-sheet {
       border: 1px solid var(--line);
       border-radius: 12px;
@@ -966,7 +973,7 @@
       <img class="hero-bg-img" id="heroBgImg" src="https://cdn.upanhlaylink.com/i/h5GQ040K.png" alt="bg" />
       <div class="hero-inner">
         <div class="marquee-bar">
-          <div class="marquee-track" id="topNotice">VIỆC THẬT VN • Tuyển dụng minh bạch 63 tỉnh/thành • Không thu phí giữ chỗ • Giao dịch 100% VNĐ</div>
+          <div class="marquee-track" id="topNotice">VIỆC THẬT VN • Tuyển dụng minh bạch 63 tỉnh/thành • Cam kết KHÔNG thu phí giữ chỗ, KHÔNG đặt cọc • Nộp CV 1 chạm</div>
         </div>
 
         <header class="topbar">
@@ -1068,7 +1075,7 @@ export default async function handler(req, res) {
   return res.status(200).json({ ok: true, accountNumber, transferAmount, content });
 }`;
 
-      const STORAGE_KEY = 'viec_that_vn_cutout_bot_v2';
+      const STORAGE_KEY = 'viec_that_vn_deposit_bill_v1';
 
       const DEFAULT_DATA = {
         tab: 'jobs',
@@ -1092,16 +1099,16 @@ export default async function handler(req, res) {
         settings: {
           siteLogo: DEFAULT_SITE_LOGO,
           botAvatar: DEFAULT_BOT_AVATAR,
-          bannerText: 'VIỆC THẬT VN • Tuyển dụng minh bạch 63 tỉnh/thành • Không thu phí giữ chỗ • Giao dịch 100% VNĐ',
+          bannerText: 'VIỆC THẬT VN • Tuyển dụng minh bạch 63 tỉnh/thành • Cam kết KHÔNG thu phí giữ chỗ, KHÔNG đặt cọc • Nộp CV 1 chạm',
           popupEnabled: true,
           popupTitle: 'Thông Báo Trang Chủ',
           popupHeroBadge: 'THÔNG BÁO CHÍNH THỨC • TOÀN QUỐC 63 TỈNH/THÀNH',
-          popupHeroHeading: 'Chào mừng đến với VIỆC THẬT VN – Sàn Tuyển Dụng Minh Bạch 100% VNĐ',
+          popupHeroHeading: 'Chào mừng bạn đến với VIỆC THẬT VN – Việc Làm Thật, Lương Minh Bạch 100% VNĐ',
           popupBody: [
-            'Cam kết KHÔNG thu phí giữ chỗ, KHÔNG đặt cọc đồng phục.',
-            'Ứng viên tạo CV chuẩn A4 miễn phí và nộp CV nhanh 1 chạm.',
-            'Nhà tuyển dụng đăng tin kèm ảnh thực tế nơi làm việc trên toàn quốc.',
-            'Luôn tra cứu SĐT / STK tại mục Chống Lừa Đảo trước khi đi phỏng vấn.'
+            'Cam kết 100% KHÔNG thu phí hồ sơ, KHÔNG cọc đồng phục, KHÔNG việc nhẹ lương cao lừa đảo.',
+            'Ứng viên tạo CV chuẩn A4 miễn phí, nộp đơn 1 chạm trực tiếp tới Nhà Tuyển Dụng.',
+            'Nhà Tuyển Dụng đăng tin kèm ảnh thực tế nơi làm việc và bản đồ Google Maps chuẩn xác.',
+            'Cần hỗ trợ duyệt tin hoặc kiểm tra độ uy tín SĐT/STK? Nhắn ngay Robot AI hoặc CSKH!'
           ].join('\n'),
           allowRegister: true,
           employerBonusVnd: 100000,
@@ -1118,7 +1125,7 @@ export default async function handler(req, res) {
           supportZalo: '0339498650',
           supportTele: 'https://t.me/vietanhenter',
           supportGroup: 'https://t.me/vietanhenter',
-          botGreeting: 'Ê chào bạn! Mình là Robot AI của VIỆC THẬT VN đây. Cần tìm việc, tạo CV, tính lương hay gặp Admin hỗ trợ cứ nhắn mình!',
+          botGreeting: 'Ê chào bạn! Mình là trợ lý Robot AI của VIỆC THẬT VN đây. Nay bạn muốn tìm việc ngon 63 tỉnh/thành, tạo CV xịn, tính lương Gross–Net hay soi độ uy tín của công ty nào cứ nhắn thẳng mình nhé!',
           geminiApiKey: '',
           geminiModel: 'gemini-2.5-flash',
           teleToken: '',
@@ -1128,8 +1135,18 @@ export default async function handler(req, res) {
           autoCloudSync: true
         },
         announcements: [
-          { id: 'ann1', title: 'Cảnh báo không chuyển khoản đặt cọc', content: 'Mọi tin yêu cầu chuyển tiền cọc, phí đồng phục hoặc phí giữ chỗ đều có dấu hiệu rủi ro.', active: true },
-          { id: 'ann2', title: 'Mở rộng tuyển dụng toàn quốc 63 tỉnh/thành', content: 'Ứng viên tạo CV chuẩn A4 miễn phí và nộp CV nhanh 1 chạm trực tiếp trên từng tin.', active: true }
+          {
+            id: 'ann1',
+            title: 'Cảnh báo lừa đảo "Việc nhẹ lương cao – Làm nhiệm vụ"',
+            content: 'Tuyệt đối không chuyển khoản đặt cọc hoặc tải app lạ theo yêu cầu của bất kỳ tin tuyển dụng nào. Hãy tra cứu SĐT/STK tại mục Chống Lừa Đảo trước khi đi phỏng vấn.',
+            active: true
+          },
+          {
+            id: 'ann2',
+            title: 'Ưu đãi dành cho Nhà Tuyển Dụng xác minh doanh nghiệp',
+            content: 'Tài khoản Nhà Tuyển Dụng mới được tặng 100.000đ trải nghiệm mở khóa SĐT ứng viên và nâng cấp tin TOP VIP nổi bật toàn quốc.',
+            active: true
+          }
         ],
         depositOrders: [],
         bannedWords: [
@@ -1330,7 +1347,7 @@ export default async function handler(req, res) {
           { id: 't1', title: 'Khởi tạo ví trải nghiệm', amount: 150000, time: 'Hôm nay' }
         ],
         chatMessages: [
-          { from: 'bot', text: 'Ê chào bạn! Mình là Robot AI của VIỆC THẬT VN đây. Cần tìm việc, tạo CV, tính lương hay gặp Admin hỗ trợ cứ nhắn mình!' }
+          { from: 'bot', text: 'Ê chào bạn! Mình là trợ lý Robot AI của VIỆC THẬT VN đây. Nay bạn muốn tìm việc ngon 63 tỉnh/thành, tạo CV xịn, tính lương Gross–Net hay soi độ uy tín của công ty nào cứ nhắn thẳng mình nhé!' }
         ]
       };
 
@@ -1547,7 +1564,7 @@ export default async function handler(req, res) {
           <div class="stack">
             <div class="popup-hero">
               <div class="popup-pill">${esc(db.settings.popupHeroBadge || 'THÔNG BÁO CHÍNH THỨC • TOÀN QUỐC 63 TỈNH/THÀNH')}</div>
-              <div class="popup-hero-title">${esc(db.settings.popupHeroHeading || 'Chào mừng đến với VIỆC THẬT VN – Sàn Tuyển Dụng Minh Bạch 100% VNĐ')}</div>
+              <div class="popup-hero-title">${esc(db.settings.popupHeroHeading || 'Chào mừng đến với VIỆC THẬT VN – Việc Làm Thật, Lương Minh Bạch 100% VNĐ')}</div>
             </div>
 
             <div class="info-box">
@@ -2301,6 +2318,8 @@ export default async function handler(req, res) {
                     <span class="salary-txt">+${fmtVnd(o.amount)}</span>
                   </div>
                   <div class="sub-txt">Mã GD: <strong>${esc(o.code)}</strong> • Kênh: ${esc(o.channel || 'VietQR')} • ${esc(o.time)}</div>
+                  ${o.note ? `<div class="sub-txt">Ghi chú bill: ${esc(o.note)}</div>` : ''}
+                  ${o.billImage ? `<img class="bill-thumb" src="${o.billImage}" alt="Bill chuyển khoản" />` : ''}
                   <div class="btn-row">
                     <button type="button" class="btn-ok" style="flex:1;" data-act="approve-deposit" data-id="${o.id}">Duyệt cộng ví</button>
                     <button type="button" class="btn-danger" data-act="reject-deposit" data-id="${o.id}">Từ chối</button>
@@ -3486,21 +3505,85 @@ export default async function handler(req, res) {
         openModal('Nạp tiền VietQR / SePay (VNĐ)', `
           <div class="stack">
             <div style="text-align:center;">
-              <img src="${qrSrc}" alt="QR thanh toán" style="width:196px;height:196px;border-radius:12px;border:1px solid var(--line);object-fit:contain;" />
+              <img src="${qrSrc}" alt="QR thanh toán" style="width:184px;height:184px;border-radius:12px;border:1px solid var(--line);object-fit:contain;" />
             </div>
             <div class="list-item">
               <div class="sub-txt">Ngân hàng: <strong>${esc(db.settings.bankCode)}</strong> • STK: <strong>${esc(db.settings.bankAccount)}</strong></div>
-              <div class="sub-txt">Chủ TK: <strong>${esc(db.settings.bankHolder)}</strong> • Nội dung: <strong>${esc(code)}</strong></div>
+              <div class="sub-txt">Chủ TK: <strong>${esc(db.settings.bankHolder)}</strong> • Nội dung CK: <strong>${esc(code)}</strong></div>
               ${db.settings.sepayEnabled ? `<div class="badge-cloud-on">SePay tự động nhận chuyển khoản đang bật</div>` : ''}
             </div>
-            <div class="sub-txt">Chọn số tiền gửi lệnh nạp (chờ Admin duyệt cộng ví):</div>
+
+            <div class="sub-txt">Chọn nhanh hoặc nhập số tiền VNĐ muốn nạp:</div>
             <div class="grid-2">
               ${[50000, 100000, 200000, 500000].map(amt => `
-                <button type="button" class="btn-primary" data-act="request-deposit" data-amt="${amt}" data-code="${code}">Gửi lệnh +${fmtVnd(amt)}</button>
+                <button type="button" class="btn-sec pick-dep-amt" data-amt="${amt}">${fmtVnd(amt)}</button>
               `).join('')}
             </div>
+            <input type="number" class="input" id="customDepositAmt" value="100000" min="1000" step="1000" placeholder="Nhập số tiền VNĐ (VD: 150000)" />
+            <input type="text" class="input" id="depositNoteIn" placeholder="Ghi chú chuyển khoản / mã giao dịch (nếu có)" />
+
+            <div>
+              <div class="sub-txt">Tải ảnh bill xác nhận chuyển khoản:</div>
+              <input type="file" accept="image/*" id="depositBillFile" class="input" style="margin-top:4px;padding:7px;" />
+              <img id="depositBillPreview" class="bill-thumb" style="display:none;margin-top:8px;" alt="Bill preview" />
+            </div>
+
+            <button type="button" class="btn-primary" id="confirmTransferBillBtn">✓ Xác nhận chuyển khoản &amp; Gửi bill</button>
           </div>
         `);
+
+        let billDataUrl = '';
+        document.querySelectorAll('.pick-dep-amt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const inp = document.getElementById('customDepositAmt');
+            if (inp) inp.value = btn.dataset.amt;
+          });
+        });
+
+        const billInp = document.getElementById('depositBillFile');
+        const billPrev = document.getElementById('depositBillPreview');
+        if (billInp) {
+          billInp.addEventListener('change', async () => {
+            if (billInp.files && billInp.files[0]) {
+              billDataUrl = await compressImage(billInp.files[0], 560, 0.75);
+              if (billDataUrl && billPrev) {
+                billPrev.src = billDataUrl;
+                billPrev.style.display = 'block';
+              }
+            }
+          });
+        }
+
+        const confirmBtn = document.getElementById('confirmTransferBillBtn');
+        if (confirmBtn) {
+          confirmBtn.addEventListener('click', async () => {
+            const amt = Number((document.getElementById('customDepositAmt') && document.getElementById('customDepositAmt').value) || 0);
+            const note = ((document.getElementById('depositNoteIn') && document.getElementById('depositNoteIn').value) || '').trim();
+            if (!amt || amt < 1000) {
+              toast('Vui lòng nhập số tiền hợp lệ (từ 1.000đ)');
+              return;
+            }
+            if (!Array.isArray(db.depositOrders)) db.depositOrders = [];
+            db.depositOrders.unshift({
+              id: 'dep_' + Date.now(),
+              userId: u.id,
+              userName: u.name,
+              username: u.username,
+              amount: amt,
+              code,
+              note,
+              billImage: billDataUrl,
+              channel: db.settings.sepayEnabled ? 'SePay / VietQR' : 'VietQR',
+              status: 'pending',
+              time: nowLabel()
+            });
+            saveData(true);
+            notifyTelegramAdmin(`🧾 Đã gửi bill xác nhận chuyển khoản\n• Khách: ${u.name} (@${u.username})\n• Số tiền: +${fmtVnd(amt)}\n• Mã GD: ${code}${note ? '\n• Ghi chú: ' + note : ''}${billDataUrl ? '\n• Có đính kèm ảnh bill' : ''}`);
+            closeModal();
+            renderMain();
+            toast('Đã xác nhận chuyển khoản & gửi bill chờ Admin duyệt');
+          });
+        }
       }
 
       function asksDate(question) {
@@ -3854,28 +3937,6 @@ export default async function handler(req, res) {
           saveData(true);
           renderMain();
           toast('Đã gửi yêu cầu nâng cấp');
-        } else if (act === 'request-deposit') {
-          const u = getCurrentUser();
-          if (!u || u.role !== 'employer') return;
-          const amt = Number(actEl.dataset.amt || 0);
-          const code = actEl.dataset.code || ('VTV' + Math.floor(100000 + Math.random() * 900000));
-          if (!Array.isArray(db.depositOrders)) db.depositOrders = [];
-          db.depositOrders.unshift({
-            id: 'dep_' + Date.now(),
-            userId: u.id,
-            userName: u.name,
-            username: u.username,
-            amount: amt,
-            code,
-            channel: db.settings.sepayEnabled ? 'SePay / VietQR' : 'VietQR',
-            status: 'pending',
-            time: nowLabel()
-          });
-          saveData(true);
-          notifyTelegramAdmin(`💰 Lệnh nạp tiền mới chờ duyệt\n• Khách: ${u.name} (@${u.username})\n• Số tiền: +${fmtVnd(amt)}\n• Mã GD: ${code}`);
-          closeModal();
-          renderMain();
-          toast('Đã gửi lệnh nạp +' + fmtVnd(amt) + ', chờ Admin duyệt');
         } else if (act === 'approve-deposit' && isAdmin()) {
           const ord = (db.depositOrders || []).find(o => o.id === id);
           if (!ord || ord.status === 'approved') return;
